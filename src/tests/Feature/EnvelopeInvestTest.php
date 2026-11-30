@@ -66,6 +66,43 @@ class EnvelopeInvestTest extends TestCase
         $this->assertEqualsWithDelta(500.0, $user->readyToAssign(), 0.001);
     }
 
+    public function test_deleting_the_buy_removes_the_linked_withdrawal(): void
+    {
+        [$user, $account, $envelope, $portfolio] = $this->setUpFunded();
+        $this->actingAs($user)->post(route('envelopes.invest', $envelope), $this->payload($portfolio, $account));
+        $buy = Transaction::firstOrFail();
+
+        $this->assertSame($buy->id, CashTransaction::where('envelope_id', $envelope->id)->value('investment_transaction_id'));
+
+        $this->actingAs($user)->delete(route('transactions.destroy', $buy))->assertRedirect();
+
+        $this->assertSame(0, Transaction::count());
+        $this->assertSame(0, CashTransaction::where('type', 'withdrawal')->count());
+        $this->assertEqualsWithDelta(500.0, $envelope->fresh()->balance(), 0.001);
+    }
+
+    public function test_deleting_the_withdrawal_removes_the_linked_buy(): void
+    {
+        [$user, $account, $envelope, $portfolio] = $this->setUpFunded();
+        $this->actingAs($user)->post(route('envelopes.invest', $envelope), $this->payload($portfolio, $account));
+        $withdrawal = CashTransaction::where('type', 'withdrawal')->firstOrFail();
+
+        $this->actingAs($user)->delete(route('cash-accounts.transactions.destroy', $withdrawal))->assertRedirect();
+
+        $this->assertSame(0, Transaction::count());
+        $this->assertSame(0, CashTransaction::where('type', 'withdrawal')->count());
+    }
+
+    public function test_unlinked_legacy_withdrawal_deletes_alone(): void
+    {
+        [$user, $account] = $this->setUpFunded();
+        $withdrawal = CashTransaction::factory()->for($account)->create(['type' => 'withdrawal', 'amount' => 10]);
+
+        $this->actingAs($user)->delete(route('cash-accounts.transactions.destroy', $withdrawal))->assertRedirect();
+
+        $this->assertModelMissing($withdrawal);
+    }
+
     public function test_invest_404s_when_investing_feature_is_off(): void
     {
         [$user, $account, $envelope, $portfolio] = $this->setUpFunded();

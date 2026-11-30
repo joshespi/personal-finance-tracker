@@ -46,7 +46,7 @@
 .landing-masthead p { color: #d1d5db; }
 .landing-masthead h1 { font-size: clamp(2.65rem, 6.5vw, 5.5rem); line-height: 1.02; }
 
-.workspace-content > .py-12 { padding-block: clamp(1.25rem, 2.5vw, 2.25rem); }
+.page-body { padding-block: clamp(1.25rem, 2.5vw, 2.25rem); }
 .workspace-content table { font-variant-numeric: tabular-nums; }
 .workspace-content thead { background-color: theme(colors.gray.50); }
 .dark .workspace-content thead { background-color: theme(colors.gray.900); }

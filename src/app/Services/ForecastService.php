@@ -13,8 +13,8 @@ class ForecastService
     {
         // Only count modules the user has switched on — a hidden module's data is kept but not summed.
         $hasCash   = $user->hasFeature(Feature::Cash);
-        $portfolio = $user->hasFeature(Feature::Investing) ? $user->latestPortfolioValue() : 0.0;
-        $cash      = $hasCash ? $user->totalCash() - $user->totalDebt() : 0.0;
+        $portfolio = $user->countedPortfolioValue();
+        $cash      = $user->countedCash() - $user->countedDebt();
 
         $defaultStartNw = round($portfolio + $cash, 2);
 

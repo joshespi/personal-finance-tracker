@@ -4,6 +4,16 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.14.0] - 2026-11-29
+
+### Fixed
+
+- **Envelope investments are now one event.** Investing from an envelope records a portfolio buy and an envelope-tagged cash withdrawal; deleting one used to leave the other behind, skewing either the portfolio or the envelope balance. The withdrawal now links to its buy (new `cash_transactions.investment_transaction_id`), and deleting either leg removes both. Investments made before this release stay unlinked and behave as before.
+
+### Changed
+
+- Palette sweep: the remaining admin, cash, envelope, liability, pension, portfolio, import/export and profile views move to the neutral palette from 1.13.0.
+- Buy recording is shared in a new `PortfolioBuyService`, used by the portfolio transaction form and "invest from an envelope". Planning tabs are a `PlanningTab` enum, and the per-module feature gate on dashboard widgets and email sections is a shared `GatedByFeature` trait.
 
 ## [1.13.0] - 2026-11-26
 

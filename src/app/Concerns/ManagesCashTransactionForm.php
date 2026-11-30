@@ -2,6 +2,7 @@
 
 namespace App\Concerns;
 
+use App\Enums\Feature;
 use App\Models\CashAccount;
 use App\Models\CashTransaction;
 use App\Models\Envelope;
@@ -61,6 +62,15 @@ trait ManagesCashTransactionForm
 
     /** Fetch a transaction this user is allowed to act on, or abort. */
     abstract protected function ownedTransaction(?int $id): CashTransaction;
+
+    /**
+     * Livewire update requests bypass the `feature:cash` route middleware, so re-check
+     * on every request (mount and updates). 404s like the middleware does.
+     */
+    public function bootManagesCashTransactionForm(): void
+    {
+        abort_unless(auth()->user()?->hasFeature(Feature::Cash), 404);
+    }
 
     /** Hook for host-specific extra edit-state (AllTransactions also seeds editAccountId). */
     protected function afterStartEdit(CashTransaction $transaction): void

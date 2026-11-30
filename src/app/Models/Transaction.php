@@ -64,6 +64,17 @@ class Transaction extends Model
         return $this->belongsTo(Asset::class);
     }
 
+    /**
+     * Removing a buy that was funded from an envelope removes the cash withdrawal that paid for
+     * it (the withdrawal's own hook handles the reverse). Query deletes skip model events.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (self $t) {
+            CashTransaction::where('investment_transaction_id', $t->id)->delete();
+        });
+    }
+
     /** The transfer_out that originated this transfer_in (BelongsTo via linked_transfer_id) */
     public function linkedFrom(): BelongsTo
     {

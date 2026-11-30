@@ -16,7 +16,7 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="page-body">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
             <x-form-card :action="route('pensions.update', $pension)" method="PUT" submit="Save" :cancel="route('pensions.index')">
                 @include('pensions._form')

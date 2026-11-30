@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\GatedByFeature;
 use App\Enums\Concerns\HasValues;
 
 /**
@@ -13,7 +14,7 @@ use App\Enums\Concerns\HasValues;
  */
 enum EmailSummarySection: string
 {
-    use HasValues;
+    use GatedByFeature, HasValues;
 
     case Budgeting         = 'budgeting';
     case Investing         = 'investing';

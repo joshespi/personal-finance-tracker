@@ -21,20 +21,16 @@
             </div>
 
             @php
-                $planningTabs = collect([
-                    'debt-payoff'    => 'Debt Payoff',
-                    'allocator'      => 'Allocator',
-                    'emergency-fund' => 'Emergency Fund',
-                    'retirement'     => 'Retirement',
-                ])->only(\App\Http\Controllers\PlanningController::availableTabs(auth()->user()))
-                  ->map(fn ($label, $key) => ['href' => route('planning', ['tab' => $key]), 'label' => $label, 'active' => $tab === $key])
-                  ->values()->all();
+                $planningTabs = array_map(
+                    fn ($t) => ['href' => route('planning', ['tab' => $t->value]), 'label' => $t->label(), 'active' => $tab === $t->value],
+                    \App\Enums\PlanningTab::availableFor(auth()->user())
+                );
             @endphp
             <x-tab-nav :tabs="$planningTabs" />
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="page-body">
 
         {{-- ═══════════════════════════════ DEBT PAYOFF TAB ═══════════════════════════════ --}}
         @if ($tab === 'debt-payoff')

@@ -26,7 +26,7 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="page-body">
         <div class="sm:px-6 lg:px-8 space-y-8">
 
             <x-flash />

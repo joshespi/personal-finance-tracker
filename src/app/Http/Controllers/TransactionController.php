@@ -8,7 +8,7 @@ use App\Enums\TransactionType;
 use App\Models\ActivityLog;
 use App\Models\Portfolio;
 use App\Models\Transaction;
-use App\Services\AssetService;
+use App\Services\PortfolioBuyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -49,7 +49,7 @@ class TransactionController extends Controller
         return view('transactions.create', ['portfolio' => $portfolio, 'types' => TransactionType::options()]);
     }
 
-    public function store(Request $request, Portfolio $portfolio): RedirectResponse
+    public function store(Request $request, Portfolio $portfolio, PortfolioBuyService $buys): RedirectResponse
     {
         $this->authorize('update', $portfolio);
 
@@ -62,21 +62,7 @@ class TransactionController extends Controller
             'notes'         => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $symbol = AssetService::normalizeSymbol($validated['symbol']);
-        $asset  = AssetService::findOrCreateBySymbol($symbol, $validated['asset_type']);
-
-        $portfolio->transactions()->create([
-            'asset_id'       => $asset->id,
-            'type'           => $validated['type'],
-            'quantity'       => $validated['quantity'],
-            'price_per_unit' => $validated['price_per_unit'],
-            'fees'           => $validated['fees'] ?? 0,
-            'currency'       => $validated['currency'],
-            'transacted_at'  => $validated['transacted_at'],
-            'notes'          => $validated['notes'] ?? null,
-        ]);
-
-        ActivityLog::record('transaction.created', null, ['symbol' => $symbol, 'type' => $validated['type']]);
+        $symbol = $buys->record($portfolio, $validated)->asset->symbol;
 
         return redirect()
             ->route('portfolios.transactions.index', $portfolio)

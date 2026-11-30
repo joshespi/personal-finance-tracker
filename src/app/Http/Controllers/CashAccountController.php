@@ -179,7 +179,7 @@ class CashAccountController extends Controller
             ->withdrawals()
             ->whereNull('envelope_id')
             ->whereNull('linked_transaction_id')
-            ->whereBetween('occurred_at', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])
+            ->whereBetween('occurred_at', [now()->startOfMonth(), now()->endOfMonth()])
             ->count();
 
         return [

@@ -28,7 +28,7 @@
 
     <x-envelope-delete-dialog :envelopes="$otherEnvelopes" />
 
-    <div class="py-12">
+    <div class="page-body">
         <div class="sm:px-6 lg:px-8 space-y-8">
 
             <x-flash />
@@ -174,9 +174,6 @@
 
             {{-- Invest from this envelope --}}
             @if ($cashAccounts->isNotEmpty() && $portfolios->isNotEmpty())
-                @php
-                    $sel = 'mt-1 block w-48 border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm';
-                @endphp
                 <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Invest From This Envelope</h3>
@@ -191,11 +188,11 @@
                             </div>
                             <div>
                                 <x-input-label for="inv_asset_type" value="Type" />
-                                <select id="inv_asset_type" name="asset_type" class="{{ $sel }} !w-32">
+                                <x-select-input id="inv_asset_type" name="asset_type" class="w-32">
                                     @foreach (\App\Enums\AssetType::cases() as $at)
                                         <option value="{{ $at->value }}" @selected(old('asset_type', 'stock') === $at->value)>{{ $at->label() }}</option>
                                     @endforeach
-                                </select>
+                                </x-select-input>
                                 <x-input-error :messages="$errors->get('asset_type')" class="mt-2" />
                             </div>
                             <div>
@@ -220,20 +217,20 @@
                             </div>
                             <div>
                                 <x-input-label for="inv_portfolio" value="Portfolio" />
-                                <select id="inv_portfolio" name="portfolio_id" class="{{ $sel }}" required>
+                                <x-select-input id="inv_portfolio" name="portfolio_id" class="w-48" required>
                                     @foreach ($portfolios as $pf)
                                         <option value="{{ $pf->id }}" @selected(old('portfolio_id') == $pf->id)>{{ $pf->name }}</option>
                                     @endforeach
-                                </select>
+                                </x-select-input>
                                 <x-input-error :messages="$errors->get('portfolio_id')" class="mt-2" />
                             </div>
                             <div>
                                 <x-input-label for="inv_account" value="Paid from account" />
-                                <select id="inv_account" name="cash_account_id" class="{{ $sel }}" required>
+                                <x-select-input id="inv_account" name="cash_account_id" class="w-48" required>
                                     @foreach ($cashAccounts as $ca)
                                         <option value="{{ $ca->id }}" @selected(old('cash_account_id') == $ca->id)>{{ $ca->name }}</option>
                                     @endforeach
-                                </select>
+                                </x-select-input>
                                 <x-input-error :messages="$errors->get('cash_account_id')" class="mt-2" />
                             </div>
                             <div class="pb-0.5"><x-primary-button>Invest</x-primary-button></div>

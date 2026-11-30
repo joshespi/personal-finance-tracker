@@ -11,7 +11,7 @@
         </div>
     </x-slot>
 
-    <div class="py-12" x-data="csvImport({
+    <div class="page-body" x-data="csvImport({
         headers: @js($headers),
         rows: @js($rows),
         presets: @js($presets),

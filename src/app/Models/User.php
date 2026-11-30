@@ -12,6 +12,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -72,9 +73,8 @@ class User extends Authenticatable implements MustVerifyEmail
     public function showsWidget(DashboardWidget|string $widget): bool
     {
         $case = is_string($widget) ? DashboardWidget::tryFrom($widget) : $widget;
-        $feature = $case?->feature();
 
-        if ($feature !== null && ! $this->hasFeature($feature)) {
+        if ($case !== null && ! $case->isVisibleFor($this)) {
             return false;
         }
 
@@ -91,6 +91,35 @@ class User extends Authenticatable implements MustVerifyEmail
     public function canQuickAdd(): bool
     {
         return $this->hasFeature(Feature::Cash) || $this->hasFeature(Feature::Investing);
+    }
+
+    /*
+     * "Counted module" gating: a switched-off module's data is kept but contributes nothing to
+     * cross-module figures (net worth, forecast, pension floor). Use these instead of re-deriving
+     * `hasFeature(...) ? x : 0` at each call site, so a missed one can't leak hidden-module data.
+     */
+
+    /** Active portfolios of the Investing module, or none when it's off. */
+    public function countedPortfolios(array $with = []): EloquentCollection
+    {
+        return $this->hasFeature(Feature::Investing)
+            ? $this->portfolios()->active()->with($with)->get()
+            : new EloquentCollection();
+    }
+
+    public function countedPortfolioValue(): float
+    {
+        return $this->hasFeature(Feature::Investing) ? $this->latestPortfolioValue() : 0.0;
+    }
+
+    public function countedCash(): float
+    {
+        return $this->hasFeature(Feature::Cash) ? $this->totalCash() : 0.0;
+    }
+
+    public function countedDebt(): float
+    {
+        return $this->hasFeature(Feature::Cash) ? $this->totalDebt() : 0.0;
     }
 
     /** @return list<Feature> */
@@ -129,8 +158,9 @@ class User extends Authenticatable implements MustVerifyEmail
     /** Whether this user opted into a given email-summary content section. Off by default (opt-in). */
     public function wantsEmailSummarySection(EmailSummarySection|string $section): bool
     {
-        $feature = (is_string($section) ? EmailSummarySection::tryFrom($section) : $section)?->feature();
-        if ($feature !== null && ! $this->hasFeature($feature)) {
+        $case = is_string($section) ? EmailSummarySection::tryFrom($section) : $section;
+
+        if ($case !== null && ! $case->isVisibleFor($this)) {
             return false;
         }
 

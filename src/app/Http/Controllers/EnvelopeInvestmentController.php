@@ -2,16 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\TransactionType;
-use App\Models\ActivityLog;
 use App\Models\CashAccount;
 use App\Models\Envelope;
 use App\Models\Transaction;
-use App\Services\AssetService;
+use App\Services\PortfolioBuyService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 
 /**
  * "Invest from an envelope": records a portfolio buy AND the envelope-tagged cash withdrawal
@@ -21,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 class EnvelopeInvestmentController extends Controller
 {
-    public function store(Request $request, Envelope $envelope): RedirectResponse
+    public function store(Request $request, Envelope $envelope, PortfolioBuyService $buys): RedirectResponse
     {
         $this->authorize('update', $envelope);
 
@@ -43,33 +40,8 @@ class EnvelopeInvestmentController extends Controller
         }
 
         $cashAccount = $request->user()->cashAccounts()->findOrFail($validated['cash_account_id']);
-        $symbol      = AssetService::normalizeSymbol($validated['symbol']);
-        $asset       = AssetService::findOrCreateBySymbol($symbol, $validated['asset_type']);
-
-        $buy = DB::transaction(function () use ($validated, $portfolio, $cashAccount, $envelope, $asset, $symbol) {
-            $buy = $portfolio->transactions()->create([
-                'asset_id'       => $asset->id,
-                'type'           => TransactionType::Buy,
-                'quantity'       => $validated['quantity'],
-                'price_per_unit' => $validated['price_per_unit'],
-                'fees'           => $validated['fees'] ?? 0,
-                'currency'       => 'USD',
-                'transacted_at'  => $validated['transacted_at'],
-                'envelope_id'    => $envelope->id,
-            ]);
-
-            $cashAccount->transactions()->create([
-                'type'        => 'withdrawal',
-                'amount'      => $buy->totalCost(),
-                'envelope_id' => $envelope->id,
-                'occurred_at' => $validated['transacted_at'],
-                'description' => "Invested: {$symbol} ({$portfolio->name})",
-            ]);
-
-            return $buy;
-        });
-
-        ActivityLog::record('transaction.created', null, ['symbol' => $symbol, 'type' => 'buy']);
+        $buy         = $buys->recordEnvelopeInvestment($portfolio, $cashAccount, $envelope, $validated);
+        $symbol      = $buy->asset->symbol;
 
         return redirect()->route('envelopes.show', $envelope)
             ->with('success', 'Invested $'.number_format($buy->totalCost(), 2)." in {$symbol} from this envelope.");

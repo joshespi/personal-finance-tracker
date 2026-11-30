@@ -5,7 +5,7 @@
         </h2>
     </x-slot>
 
-    <div class="py-12">
+    <div class="page-body">
         <div class="sm:px-6 lg:px-8">
             <x-form-card :action="route('portfolios.update', $portfolio)" method="PUT" submit="Save Changes" :cancel="route('portfolios.show', $portfolio)">
                 @include('portfolios._form')

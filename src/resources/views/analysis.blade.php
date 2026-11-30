@@ -57,7 +57,7 @@
         </div>
     </x-slot>
 
-    <div class="py-12">
+    <div class="page-body">
 
         {{-- ═══════════════════════════════ CASHFLOW TAB ═══════════════════════════════ --}}
         @if ($tab === 'cashflow')

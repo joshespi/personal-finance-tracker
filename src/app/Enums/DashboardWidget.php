@@ -2,6 +2,7 @@
 
 namespace App\Enums;
 
+use App\Enums\Concerns\GatedByFeature;
 use App\Enums\Concerns\HasValues;
 
 /**
@@ -13,7 +14,7 @@ use App\Enums\Concerns\HasValues;
  */
 enum DashboardWidget: string
 {
-    use HasValues;
+    use GatedByFeature, HasValues;
 
     // Sections
     case InvestmentStats     = 'investment_stats';
@@ -124,7 +125,7 @@ enum DashboardWidget: string
 
             self::TileRetirementIncome, self::TilePensionValue => Feature::Retirement,
 
-            default => null,
+            self::FinancialPicture, self::TileTotalAssets, self::TileNetWorth => null,
         };
     }
 

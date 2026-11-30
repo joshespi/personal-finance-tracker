@@ -31,17 +31,11 @@ class NetWorthService
      */
     public function compute(User $user): array
     {
-        $hasInvesting = $user->hasFeature(Feature::Investing);
-        $hasCash      = $user->hasFeature(Feature::Cash);
+        $hasCash = $user->hasFeature(Feature::Cash);
 
         // A module that's switched off contributes nothing (its data is kept, just not counted),
         // so net worth reflects only what the user has chosen to track.
-        $portfolios = $hasInvesting
-            ? $user->portfolios()
-                ->active()
-                ->with(['transactions.asset.latestPrice', 'manualAssets.latestValuation', 'manualAssets.proxyAsset.latestPrice'])
-                ->get()
-            : new EloquentCollection();
+        $portfolios = $user->countedPortfolios(['transactions.asset.latestPrice', 'manualAssets.latestValuation', 'manualAssets.proxyAsset.latestPrice']);
 
         $rawSnapshots = $portfolios->isEmpty()
             ? collect()
@@ -82,7 +76,7 @@ class NetWorthService
             ->sortByDesc('total_value')->values();
 
         $portfolioValue = round($summaries->sum('total_value'), 2);
-        $totalCash      = $hasCash ? round($user->totalCash(), 2) : 0.0;
+        $totalCash      = round($user->countedCash(), 2);
         $totalAssets    = round($portfolioValue + $totalCash, 2);
 
         // Invested = portfolio value minus manual assets flagged out (e.g. primary residence).

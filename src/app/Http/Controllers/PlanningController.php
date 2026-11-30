@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Feature;
-use App\Models\User;
+use App\Enums\PlanningTab;
 use App\Services\AllocatorService;
 use App\Services\DebtPayoffService;
 use App\Services\EmergencyFundService;
@@ -15,20 +14,6 @@ use Illuminate\View\View;
 
 class PlanningController extends Controller
 {
-    /** Which module owns each tab, in display order — first enabled one is the landing tab. */
-    public const TAB_FEATURES = [
-        'debt-payoff'    => Feature::Cash,
-        'allocator'      => Feature::Investing,
-        'emergency-fund' => Feature::Cash,
-        'retirement'     => Feature::Retirement,
-    ];
-
-    /** @return list<string> Planning tabs the user's enabled features allow. */
-    public static function availableTabs(User $user): array
-    {
-        return array_keys(array_filter(self::TAB_FEATURES, fn (Feature $f) => $user->hasFeature($f)));
-    }
-
     public function __invoke(
         Request $request,
         DebtPayoffService $debtPayoff,
@@ -37,17 +22,17 @@ class PlanningController extends Controller
         RetirementProjectionService $retirement,
         ForecastService $forecast,
     ): View {
-        $available = self::availableTabs($request->user());
-        $requested = $request->input('tab');
+        $available = PlanningTab::availableFor($request->user());
+        $requested = PlanningTab::tryFrom((string) $request->input('tab'));
         // A known tab whose module is off looks absent; a missing/unknown tab lands on the first allowed one.
-        abort_if($available === [] || (isset(self::TAB_FEATURES[$requested]) && ! in_array($requested, $available, true)), 404);
-        $tab = in_array($requested, $available, true) ? $requested : $available[0];
+        abort_if($available === [] || ($requested !== null && ! in_array($requested, $available, true)), 404);
+        $tab = $requested ?? $available[0];
 
         return match ($tab) {
-            'allocator'      => $this->allocator($request, $allocator),
-            'emergency-fund' => $this->emergencyFund($request, $emergencyFund),
-            'retirement'     => $this->retirement($request, $retirement, $forecast),
-            default          => $this->debtPayoff($request, $debtPayoff),
+            PlanningTab::Allocator     => $this->allocator($request, $allocator),
+            PlanningTab::EmergencyFund => $this->emergencyFund($request, $emergencyFund),
+            PlanningTab::Retirement    => $this->retirement($request, $retirement, $forecast),
+            PlanningTab::DebtPayoff    => $this->debtPayoff($request, $debtPayoff),
         };
     }
 
@@ -117,7 +102,7 @@ class PlanningController extends Controller
 
         $user = $request->user();
 
-        $defaultValue = $user->hasFeature(Feature::Investing) ? round($user->latestPortfolioValue(), 2) : 0.0;
+        $defaultValue = round($user->countedPortfolioValue(), 2);
 
         $birthYear      = $request->filled('birth_year') ? (int) $request->input('birth_year') : null;
         $retirementAge  = (int) $request->input('retirement_age', 65);

@@ -94,8 +94,7 @@ class ProfileController extends Controller
             ->mapWithKeys(function (DashboardWidget $widget) use ($submitted, $user) {
                 // A widget of a switched-off module isn't on the form, so it can't have been
                 // submitted: keep its saved preference so re-enabling the module restores it.
-                $feature = $widget->feature();
-                if ($feature !== null && ! $user->hasFeature($feature)) {
+                if (! $widget->isVisibleFor($user)) {
                     return [$widget->value => $user->dashboard_preferences[$widget->value] ?? true];
                 }
 
@@ -124,7 +123,7 @@ class ProfileController extends Controller
         $user = $request->user();
         $kept = array_filter(
             $user->email_summary_sections ?? [],
-            fn (string $value) => ($feature = EmailSummarySection::tryFrom($value)?->feature()) !== null && ! $user->hasFeature($feature)
+            fn (string $value) => ($section = EmailSummarySection::tryFrom($value)) !== null && ! $section->isVisibleFor($user)
         );
 
         $user->update([

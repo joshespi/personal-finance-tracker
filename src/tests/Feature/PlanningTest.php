@@ -21,6 +21,14 @@ class PlanningTest extends TestCase
             ->assertOk();
     }
 
+    public function test_unknown_tab_falls_back_to_the_first_tab(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('planning', ['tab' => 'nonsense']))
+            ->assertOk()
+            ->assertViewHas('tab', 'debt-payoff');
+    }
+
     public function test_allocator_tab_renders(): void
     {
         $this->actingAs(User::factory()->create())

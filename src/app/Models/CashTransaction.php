@@ -12,7 +12,7 @@ class CashTransaction extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['cash_account_id', 'envelope_id', 'income_category_id', 'linked_transaction_id', 'type', 'cleared', 'amount', 'description', 'occurred_at'];
+    protected $fillable = ['cash_account_id', 'envelope_id', 'income_category_id', 'linked_transaction_id', 'investment_transaction_id', 'type', 'cleared', 'amount', 'description', 'occurred_at'];
 
     protected $casts = [
         'occurred_at' => 'date',
@@ -95,6 +95,26 @@ class CashTransaction extends Model
     public function incomeCategory(): BelongsTo
     {
         return $this->belongsTo(IncomeCategory::class);
+    }
+
+    /** The portfolio buy this withdrawal paid for, when it's the cash leg of an envelope investment. */
+    public function investment(): BelongsTo
+    {
+        return $this->belongsTo(Transaction::class, 'investment_transaction_id');
+    }
+
+    /**
+     * An envelope investment is one event: removing the cash withdrawal removes the buy it paid
+     * for (the buy's own hook handles the reverse). Query deletes skip model events, so the two
+     * hooks can't recurse.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (self $t) {
+            if ($t->investment_transaction_id !== null) {
+                Transaction::whereKey($t->investment_transaction_id)->delete();
+            }
+        });
     }
 
     /** The withdrawal that originated this transfer's deposit leg (BelongsTo via linked_transaction_id). */

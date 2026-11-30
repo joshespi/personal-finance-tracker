@@ -3,7 +3,11 @@
 namespace Tests\Feature;
 
 use App\Enums\Feature;
+use App\Livewire\AllTransactions;
+use App\Livewire\TransactionList;
+use App\Models\CashAccount;
 use App\Models\User;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class FeatureToggleTest extends TestCase
@@ -62,6 +66,25 @@ class FeatureToggleTest extends TestCase
         $this->actingAs($off)->get(route('cash-accounts.index'))->assertNotFound();
         $this->actingAs($off)->get(route('liabilities.index'))->assertNotFound();
         $this->actingAs($off)->get(route('analysis'))->assertNotFound();
+    }
+
+    public function test_cash_ledger_livewire_components_404_when_cash_is_off(): void
+    {
+        $off     = $this->userWith([Feature::Investing]);
+        $account = CashAccount::factory()->create(['user_id' => $off->id]);
+
+        Livewire::actingAs($off)->test(AllTransactions::class)->assertNotFound();
+        Livewire::actingAs($off)->test(TransactionList::class, ['account' => $account])->assertNotFound();
+    }
+
+    public function test_cash_ledger_update_requests_404_after_cash_is_turned_off(): void
+    {
+        $user = $this->userWith([Feature::Cash]);
+        $test = Livewire::actingAs($user)->test(AllTransactions::class);
+
+        $user->update(['features' => [Feature::Cash->value => false, Feature::Investing->value => true]]);
+
+        $test->call('$refresh')->assertNotFound();
     }
 
     public function test_pensions_follow_retirement(): void
