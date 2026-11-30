@@ -54,6 +54,18 @@ if [ "$rebuild" = 0 ] && [ "$(cat "$BUILD_REV_FILE" 2>/dev/null || true)" != "$c
     rebuild=1
 fi
 
+# Footer version comes from the latest git tag. Persisted in .env (gitignored) so a later manual
+# `docker compose up` keeps it; compose passes it to the containers as APP_VERSION.
+version=$(git describe --tags --abbrev=0 2>/dev/null | sed 's/^v//' || true)
+if [ -n "$version" ]; then
+    echo "==> version $version"
+    if grep -q '^APP_VERSION=' .env; then
+        sed -i "s/^APP_VERSION=.*/APP_VERSION=$version/" .env
+    else
+        printf '\nAPP_VERSION=%s\n' "$version" >> .env
+    fi
+fi
+
 # Safety net before any migration runs. Skipped on a first deploy when the db isn't up yet.
 running_services=$(docker compose ps --status running --services)
 if printf '%s\n' "$running_services" | grep -qx db; then

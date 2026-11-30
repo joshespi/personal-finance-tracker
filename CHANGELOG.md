@@ -12,6 +12,7 @@ and the project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The footer version now comes from the latest git tag. `scripts/deploy.sh` writes it to `APP_VERSION` in `.env`, and `config/app.php` reads it (shows `dev` when unset). The hard-coded constant had been stuck at 1.12.0.
 - Palette sweep: the remaining admin, cash, envelope, liability, pension, portfolio, import/export and profile views move to the neutral palette from 1.13.0.
 - Buy recording is shared in a new `PortfolioBuyService`, used by the portfolio transaction form and "invest from an envelope". Planning tabs are a `PlanningTab` enum, and the per-module feature gate on dashboard widgets and email sections is a shared `GatedByFeature` trait.
 

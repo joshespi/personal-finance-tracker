@@ -15,7 +15,8 @@ return [
 
     'name' => env('APP_NAME', 'Personal Finance Tracker'),
 
-    'version' => '1.12.0',
+    // Set by scripts/deploy.sh from the latest git tag (APP_VERSION in .env).
+    'version' => env('APP_VERSION') ?: 'dev',
 
     /*
     |--------------------------------------------------------------------------
