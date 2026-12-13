@@ -4,6 +4,18 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.15.0] - 2026-12-13
+
+### Added
+
+- **Venmo on the donate page.** A Venmo card with a QR code and a "Pay on Venmo" link sits next to Bitcoin and GitHub Sponsors. The handle comes from `DONATE_VENMO_USERNAME` (defaults to the author's; set it empty to hide the card). `donate.js` now draws a QR code for every `canvas[data-qr]`. The About page names only the methods that are configured.
+- **CI and gated deploys.** A GitHub Actions workflow runs Pint, `composer audit`, the asset build, vitest, PHPUnit and a Docker image build on every PR and push. It deploys only for a `v*` tag on main or a merged PR labelled `deploy`, through the self-hosted runner and the server's `deploy-app` script, and rolls back if the deploy fails.
+
+### Changed
+
+- **Safer `scripts/deploy.sh`.** Deploys take a lock so two can't overlap, refuse to run over hand-edited tracked files, can deploy an exact tag or commit via `DEPLOY_REF`, and end with a `/up` health check through nginx that fails the deploy and prints a rollback command. A missing `APP_URL`, which the check needs, is refused up front. A plain deploy after a `DEPLOY_REF` one switches back to `main` before pulling. Refusals exit with code 3 so CI doesn't roll back someone else's deploy.
+- Cards are square and share one style: content cards, stat tiles and the error/offline pages use a new `.card` class in `resources/css/app.css` (change card styling there, not in views). The rounded, bordered cards on the journal, planning and tax pages and the profile page's cards now match. Modals, dialogs and the login card stay rounded.
+
 ## [1.14.0] - 2026-11-29
 
 ### Fixed

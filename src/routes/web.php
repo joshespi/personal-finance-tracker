@@ -42,7 +42,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => auth()->check() ? redirect()->route('dashboard') : view('home'))->name('home');
 
 Route::get('/about', fn () => view('about'))->middleware('auth')->name('about');
-Route::get('/donate', fn () => view('donate', ['btcAddress' => config('donate.btc_address')]))->middleware('auth')->name('donate');
+Route::get('/donate', fn () => view('donate', [
+    'btcAddress'    => config('donate.btc_address'),
+    'venmoUsername' => config('donate.venmo_username'),
+]))->middleware('auth')->name('donate');
 Route::get('/offline', fn () => view('offline'))->name('offline');
 
 Route::get('/dashboard', DashboardController::class)
