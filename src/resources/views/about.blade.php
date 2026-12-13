@@ -54,7 +54,7 @@
                         ['Collectibles', 'Cards, watches, art — anything'],
                         ['Custom assets', 'If it has a value, you can track it'],
                     ] as [$label, $desc])
-                        <li class="flex gap-2 bg-white dark:bg-gray-800 rounded-lg px-4 py-3 border border-gray-100 dark:border-gray-700">
+                        <li class="flex gap-2 bg-white dark:bg-gray-800 px-4 py-3 border border-gray-100 dark:border-gray-700">
                             <span class="font-medium text-gray-800 dark:text-gray-100 shrink-0">{{ $label }}</span>
                             <span class="text-gray-500 dark:text-gray-400">&mdash; {{ $desc }}</span>
                         </li>
@@ -80,8 +80,20 @@
             <section>
                 <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-3">Support this project</h3>
                 <p class="text-sm text-gray-600 dark:text-gray-300 mb-3">
+                    @php
+                        // Name only the methods the donate page actually shows.
+                        $tipMethods = array_keys(array_filter([
+                            'Venmo'   => config('donate.venmo_username'),
+                            'Bitcoin' => config('donate.btc_address'),
+                        ]));
+                    @endphp
                     The app is free and self-hosted. If it's saved you money or time, consider tipping —
-                    Bitcoin or GitHub Sponsors are both welcome.
+                    @if ($tipMethods)
+                        {{ implode(', ', $tipMethods) }} or
+                    @endif
+                    <a href="https://github.com/sponsors/joshespi" target="_blank" rel="noopener"
+                       class="font-medium text-indigo-600 dark:text-indigo-400 hover:underline">GitHub Sponsors</a>
+                    are all welcome.
                 </p>
                 <a href="{{ route('donate') }}"
                    class="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">

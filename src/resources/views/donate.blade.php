@@ -6,7 +6,7 @@
     <div class="py-10">
         <div class="px-4 sm:px-6 lg:px-8 space-y-8">
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-6">
+            <div class="card px-6 py-6">
                 <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
                     This app is free and open to self-host. No ads, no analytics, no third-party connections —
                     your data stays on whatever server runs it and goes nowhere else. If it's saved you money
@@ -15,12 +15,11 @@
             </div>
 
             @if ($btcAddress)
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-6">
+            <div class="card px-6 py-6">
                 <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 mb-4">Bitcoin</h3>
                 <div class="flex flex-col sm:flex-row items-start gap-6">
                     <div class="shrink-0 bg-white p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                        <canvas id="btc-qr"
-                                data-address="{{ $btcAddress }}"
+                        <canvas data-qr="{{ $btcAddress }}"
                                 width="200" height="200"></canvas>
                     </div>
                     <div class="min-w-0 flex-1">
@@ -39,7 +38,35 @@
                 </div>
             </div>
             @endif
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-6">
+
+            @if ($venmoUsername)
+            @php
+                $venmoUrl = 'https://venmo.com/u/'.rawurlencode($venmoUsername);
+            @endphp
+            <div class="card px-6 py-6">
+                <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 mb-4">Venmo</h3>
+                <div class="flex flex-col sm:flex-row items-start gap-6">
+                    <div class="shrink-0 bg-white p-2 rounded-lg border border-gray-200 dark:border-gray-600">
+                        <canvas data-qr="{{ $venmoUrl }}"
+                                width="200" height="200"
+                                role="img" aria-label="QR code for Venmo &#64;{{ $venmoUsername }}"></canvas>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs text-gray-500 dark:text-gray-400 mb-2 uppercase tracking-wide">Venmo username</p>
+                        <p class="text-sm font-mono text-gray-800 dark:text-gray-200 mb-4">&#64;{{ $venmoUsername }}</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
+                            Scan the code with your phone's camera or the Venmo app, or open the link below.
+                        </p>
+                        <a href="{{ $venmoUrl }}" target="_blank" rel="noopener"
+                           class="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 dark:bg-gray-700 text-white text-sm font-medium rounded-md hover:bg-gray-800 dark:hover:bg-gray-600 transition">
+                            Pay on Venmo
+                        </a>
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            <div class="card px-6 py-6">
                 <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 mb-3">GitHub Sponsors</h3>
                 <p class="text-sm text-gray-600 dark:text-gray-300 mb-4">
                     Sponsor on GitHub for recurring support. GitHub matches contributions for the first year.
