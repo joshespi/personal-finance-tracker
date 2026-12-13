@@ -1,0 +1,168 @@
+name: CI
+
+# Checks run on every PR and push. A deploy happens only when the checks pass
+# AND one of these is true:
+#   - a v* tag was pushed (and that tag's commit is on main), or
+#   - a push to main came from a merged PR that carried the "deploy" label.
+#
+# Checks run on GitHub's runners. Only the deploy job targets the self-hosted
+# runner, and all it does is one SSH call to the server's restricted deploy-app
+# script. This file alone does NOT keep PR code off the homelab: on
+# pull_request GitHub runs the PR's own copy of this file, so a fork PR could
+# add a job with runs-on: [self-hosted, homelab]. The repo's Actions setting
+# "Require approval for all external contributors" is what stops that; keep it
+# on, and read any PR that touches .github/ before approving its run.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+  pull-requests: read
+
+# PRs: one run per branch, newer pushes cancel older ones. Pushes: one group per
+# commit, because GitHub keeps only one pending run per group and would silently
+# drop a labelled merge that queued behind another.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: Lint, audit, test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same PHP and Node versions as docker/php/Dockerfile.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, bcmath, exif, gd, pdo_sqlite
+          ini-values: memory_limit=512M
+          coverage: none
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+
+      - name: Find Composer cache dir
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('src/composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Dependency audit
+        run: composer audit
+
+      - name: Lint (Pint)
+        run: vendor/bin/pint --test
+
+      # Views use @vite, so feature tests need a built manifest. This also
+      # catches a broken asset build before it reaches the server.
+      - name: Build assets
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: JS unit tests (vitest)
+        run: npm run test
+
+      # phpunit.xml + tests/bootstrap.php force sqlite :memory: and the other
+      # test env vars; the app only needs a key to boot. vendor/bin/phpunit,
+      # not `artisan test`, which boots against the live config first.
+      - name: Tests
+        run: |
+          echo "APP_KEY=base64:$(openssl rand -base64 32)" > .env
+          vendor/bin/phpunit
+
+  docker-build:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -f docker/php/Dockerfile .
+
+  gate:
+    name: Should this deploy?
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+      ref: ${{ steps.decide.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+              echo "::error::Tag $GITHUB_REF_NAME points at a commit that is not on main; not deploying."
+              exit 1
+            fi
+            echo "Deploying tag $GITHUB_REF_NAME"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "ref=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          labeled=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            --jq '[.[].labels[].name] | index("deploy") != null')
+          if [[ "$labeled" == true ]]; then
+            echo "Merged PR had the deploy label; deploying $GITHUB_SHA"
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          else
+            echo "No v* tag and no deploy label; skipping deploy."
+          fi
+
+  deploy:
+    name: Deploy to core-services
+    needs: [test, docker-build, gate]
+    if: needs.gate.outputs.deploy == 'true'
+    runs-on: [self-hosted, homelab]
+    environment: production
+    concurrency:
+      group: deploy-finance
+      cancel-in-progress: false
+    env:
+      REF: ${{ needs.gate.outputs.ref }}
+      DEPLOY_SSH: ssh -i /home/runner/.ssh/deploy -o BatchMode=yes joshe@192.168.86.42
+    steps:
+      # deploy-app on the server runs DEPLOY_REF=$REF scripts/deploy.sh, which
+      # dumps the db before migrating and ends with a /up health check.
+      # deploy.sh exits 3 when it refused before changing anything (another
+      # deploy holds the lock, or tracked files were hand-edited); rolling back
+      # then would undo someone else's deploy. Assumes deploy-app passes
+      # deploy.sh's exit code through ssh.
+      - name: Deploy
+        id: deploy
+        run: |
+          set +e
+          $DEPLOY_SSH "finance $REF"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+
+      - name: Roll back to the previous version
+        if: failure() && steps.deploy.outputs.code != '3'
+        run: $DEPLOY_SSH "finance rollback"

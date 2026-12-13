@@ -25,6 +25,8 @@ docker compose exec app composer install           # manual dep restore (rarely 
 
 The `app` entrypoint runs `composer install`, `migrate --force`, and `optimize` on every start. It installs **with** dev dependencies unless `APP_ENV=production` (which uses `--no-dev`), so local restarts keep PHPUnit/Pint and tests run without a manual reinstall. Editing `docker/php/entrypoint.sh` requires an image rebuild (`docker compose build app`) to take effect.
 
+**CI & deploy:** `.github/workflows/ci.yml` runs Pint, `composer audit`, the asset build, vitest, PHPUnit and a Docker image build on every PR and push. It deploys only for a `v*` tag on main or a merged PR labelled `deploy`, via the self-hosted runner, which SSHes to the server's `deploy-app` and runs `DEPLOY_REF=<ref> scripts/deploy.sh`. `deploy.sh` takes a lock, refuses (exit code 3, which CI treats as "nothing to roll back") over hand-edited tracked files or a missing `APP_URL`, dumps the db before migrating, and ends with a `/up` health check through nginx.
+
 ## Tests
 
 ```bash
@@ -53,10 +55,10 @@ docker compose exec app php vendor/bin/phpunit --filter EnvelopeTest  # single t
 - Cron-style commands registered in `bootstrap/app.php` `withSchedule`: `assets:fetch-prices` + `assets:process-backfill-queue` (hourly), `portfolios:snapshot` (daily 00:05), `transactions:materialize` (daily 00:10), `email:send-summaries` (daily 06:00). These are driven by the in-stack `scheduler` compose service (`schedule:work`) — **not** a host cron; running both double-fires every command (that's how duplicate summary emails happened). Every entry carries `onOneServer()` so a stray second scheduler loses the shared lock instead of re-running the command.
 - Recurring `ScheduledTransaction`s are **materialized lazily** by `ScheduledTransactionService`, triggered app-wide by the `MaterializeDueScheduledTransactions` web-group middleware on every authenticated request — due entries are created and `next_due_at` advanced (capped at 24 catch-up cycles). The daily `transactions:materialize` command is a backstop for accounts that never open the app, and is deliberately the *only* trigger for the `ScheduledTransactionsSummary` email (an active user materializing on every page load would otherwise get emailed about things they're already looking at).
 
-**Frontend:** Blade + Alpine.js + Tailwind, built by Vite (`npm run build` in the `app` container). Charts via Chart.js (shared helpers have vitest unit tests — `npm run test`), markdown via EasyMDE, QR via `qrcode`. Two Livewire components (`app/Livewire/TransactionList.php`, single-account ledger; `AllTransactions.php`, the cross-account ledger — sharing form/CRUD logic via `Concerns\ManagesCashTransactionForm`); the app is otherwise server-rendered.
+**Frontend:** Blade + Alpine.js + Tailwind, built by Vite (`npm run build` in the `app` container). White content cards use the `.card` class (`resources/css/app.css`, `@layer components`); change card styling there, not per view. Modals and dialogs stay rounded and do not use it. Charts via Chart.js (shared helpers have vitest unit tests — `npm run test`), markdown via EasyMDE, QR via `qrcode`. Two Livewire components (`app/Livewire/TransactionList.php`, single-account ledger; `AllTransactions.php`, the cross-account ledger — sharing form/CRUD logic via `Concerns\ManagesCashTransactionForm`); the app is otherwise server-rendered.
 
 **Conventions:** `Model::preventLazyLoading()` is on outside production — N+1s throw in dev/test, so eager-load relations. Production forces HTTPS. Login events are recorded to `LoginHistory` via a listener.
 
 ## Money & email
 
-Market data needs `FINNHUB_API_KEY` in the root `.env`. Mail (password reset, email verification, opt-in summaries) uses Brevo SMTP; set `MAIL_MAILER=log` locally to write to `storage/logs/laravel.log`. App on host port 8080, MariaDB on 3307.
+Market data needs `FINNHUB_API_KEY` in the root `.env`. The donate page reads `DONATE_BTC_ADDRESS` and `DONATE_VENMO_USERNAME` (the latter defaults to the author's handle; set it empty to hide the card). Mail (password reset, email verification, opt-in summaries) uses Brevo SMTP; set `MAIL_MAILER=log` locally to write to `storage/logs/laravel.log`. App on host port 8080, MariaDB on 3307.
