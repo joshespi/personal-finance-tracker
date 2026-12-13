@@ -127,7 +127,7 @@ class EnvelopeController extends Controller
         if ($hasInvesting) {
             $envelope->load('investments.asset.latestPrice');
         } else {
-            $envelope->setRelation('investments', new Collection());
+            $envelope->setRelation('investments', new Collection);
         }
         $envelope->current_balance  = $envelope->balance();
         $envelope->spent_this_month = $envelope->spentInMonth();

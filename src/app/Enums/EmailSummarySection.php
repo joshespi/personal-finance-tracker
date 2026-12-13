@@ -28,8 +28,8 @@ enum EmailSummarySection: string
     {
         return match ($this) {
             self::Budgeting, self::UpcomingScheduled, self::CategoryChanges, self::Warnings => Feature::Cash,
-            self::Investing => Feature::Investing,
-            self::NetWorth  => null,
+            self::Investing                                                                 => Feature::Investing,
+            self::NetWorth                                                                  => null,
         };
     }
 

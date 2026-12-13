@@ -14,9 +14,9 @@ enum Feature: string
 {
     use HasValues;
 
-    case Investing   = 'investing';
-    case Cash        = 'cash';
-    case Retirement  = 'retirement';
+    case Investing  = 'investing';
+    case Cash       = 'cash';
+    case Retirement = 'retirement';
 
     /** Validation rules for a submitted checkbox list of features (at least one required). */
     public static function selectionRules(): array

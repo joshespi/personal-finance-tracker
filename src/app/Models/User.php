@@ -104,7 +104,7 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasFeature(Feature::Investing)
             ? $this->portfolios()->active()->with($with)->get()
-            : new EloquentCollection();
+            : new EloquentCollection;
     }
 
     public function countedPortfolioValue(): float

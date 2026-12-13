@@ -96,7 +96,7 @@ class EnvelopeInvestTest extends TestCase
     public function test_unlinked_legacy_withdrawal_deletes_alone(): void
     {
         [$user, $account] = $this->setUpFunded();
-        $withdrawal = CashTransaction::factory()->for($account)->create(['type' => 'withdrawal', 'amount' => 10]);
+        $withdrawal       = CashTransaction::factory()->for($account)->create(['type' => 'withdrawal', 'amount' => 10]);
 
         $this->actingAs($user)->delete(route('cash-accounts.transactions.destroy', $withdrawal))->assertRedirect();
 

@@ -86,7 +86,7 @@ class NetWorthService
             ->where('include_in_invested', false)
             ->sum(fn ($ma) => $ma->currentValue());
         $investedValue   = round($portfolioValue - $excludedFromInvested, 2);
-        $userLiabilities = $hasCash ? $user->liabilities()->with('latestBalance')->get() : new EloquentCollection();
+        $userLiabilities = $hasCash ? $user->liabilities()->with('latestBalance')->get() : new EloquentCollection;
         $totalDebt       = round($userLiabilities->sum(fn ($l) => $l->currentBalance()), 2);
 
         $readyToAssign = $hasCash ? $user->readyToAssign() : 0.0;

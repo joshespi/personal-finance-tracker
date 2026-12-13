@@ -118,8 +118,8 @@ class EnvelopeTest extends TestCase
         $account  = CashAccount::factory()->for($user)->create();
 
         EnvelopeTransaction::factory()->for($target)->fund()->create(['amount' => 100]);
-        $fund     = EnvelopeTransaction::factory()->for($envelope)->fund()->create(['amount' => 500]);
-        $spend    = CashTransaction::factory()->for($account)->spend($envelope)->create(['amount' => 75]);
+        $fund  = EnvelopeTransaction::factory()->for($envelope)->fund()->create(['amount' => 500]);
+        $spend = CashTransaction::factory()->for($account)->spend($envelope)->create(['amount' => 75]);
         // future(): a schedule due today would be materialized by the request itself and skew the balance.
         $schedule = ScheduledTransaction::factory()->for($user)->envelopeSpend()->future()->create([
             'cash_account_id' => $account->id,
