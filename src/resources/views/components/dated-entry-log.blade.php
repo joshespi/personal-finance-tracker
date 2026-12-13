@@ -18,7 +18,7 @@
 
 {{-- A "record a dated amount" form above a history table with per-row delete — shared by the
      liability balance log and the manual-asset valuation log. --}}
-<div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+<div class="card">
     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ $formTitle }}</h3>
     </div>
@@ -57,7 +57,7 @@
     </div>
 </div>
 
-<div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+<div class="card">
     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ $historyTitle }}</h3>
     </div>

@@ -18,7 +18,7 @@
                 Choose a category when recording a deposit on a spending account.
             </p>
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+            <div class="card">
                 @if ($categories->isEmpty())
                     <div class="p-6 text-sm text-gray-500 dark:text-gray-400">
                         No income categories yet.

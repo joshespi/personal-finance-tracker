@@ -37,7 +37,7 @@
         <div class="sm:px-6 lg:px-8 space-y-8">
 
             @if (! $data['has_data'])
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-sm text-gray-600 dark:text-gray-400">
+                <div class="card p-6 text-sm text-gray-600 dark:text-gray-400">
                     <p class="font-semibold text-gray-800 dark:text-gray-200 mb-2">No active debt found.</p>
                     <p>Add liabilities with a current balance to see your payoff plan.</p>
                     <a href="{{ route('liabilities.index') }}" class="inline-block mt-3 text-indigo-600 dark:text-indigo-400 hover:underline">
@@ -104,7 +104,7 @@
                         </x-stat-tile>
                     </div>
 
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                    <div class="card px-6 py-5">
                         <div class="flex items-center justify-between mb-4">
                             <div>
                                 <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">Extra monthly payment</p>
@@ -126,7 +126,7 @@
                     <div class="grid sm:grid-cols-2 gap-4">
                         <button type="button" @click="strategy = 'snowball'"
                                 :class="strategy === 'snowball' ? 'ring-2 ring-indigo-500' : 'opacity-80 hover:opacity-100'"
-                                class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5 text-left transition">
+                                class="card px-6 py-5 text-left transition">
                             <div class="flex items-center gap-2 mb-3">
                                 <span class="inline-block w-3 h-3 rounded-full bg-indigo-500"></span>
                                 <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">Snowball</p>
@@ -140,7 +140,7 @@
                         </button>
                         <button type="button" @click="strategy = 'avalanche'"
                                 :class="strategy === 'avalanche' ? 'ring-2 ring-emerald-500' : 'opacity-80 hover:opacity-100'"
-                                class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5 text-left transition">
+                                class="card px-6 py-5 text-left transition">
                             <div class="flex items-center gap-2 mb-3">
                                 <span class="inline-block w-3 h-3 rounded-full bg-emerald-500"></span>
                                 <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">Avalanche</p>
@@ -161,12 +161,12 @@
                         </div>
                     </template>
 
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                    <div class="card px-6 py-5">
                         <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">Remaining balance over time</p>
                         <div class="h-64"><canvas id="debtChart"></canvas></div>
                     </div>
 
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                    <div class="card overflow-hidden">
                         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                             <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">High-interest debts</p>
                         </div>
@@ -215,7 +215,7 @@
                 </div>
 
                 @if (count($mortgages) > 0)
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                    <div class="card overflow-hidden">
                         <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                             <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">Long-term financing</p>
                             <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">Mortgages are excluded from payoff strategies — they're managed separately.</p>
@@ -254,7 +254,7 @@
         @elseif ($tab === 'allocator')
         <div class="sm:px-6 lg:px-8 space-y-6">
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+            <div class="card p-6">
                 <form method="GET" action="{{ route('planning', ['tab' => 'allocator']) }}" class="flex items-end gap-3">
                     <div class="flex-1">
                         <label for="amount" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Extra cash to allocate</label>
@@ -283,7 +283,7 @@
                             <span class="font-mono font-bold">${{ $demo->amt($amount) }}</span>.</p>
                     </div>
                 @else
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                    <div class="card overflow-hidden">
                         <div class="divide-y divide-gray-100 dark:divide-gray-700">
                             @php $rank = 1; @endphp
                             @foreach ($buckets as $bucket)
@@ -339,7 +339,7 @@
         <div class="sm:px-6 lg:px-8 space-y-8">
 
             @if ($mandatoryEnvelopes->isEmpty() || $monthlyBaseline == 0)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
+                <div class="card p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
                     <p class="font-semibold text-gray-800 dark:text-gray-200">No mandatory expenses configured.</p>
                     <p>Mark envelopes as a <strong>Necessity</strong>, or check <strong>Include in emergency-fund target</strong>, in their edit form to build your target. Typical candidates: rent, utilities, groceries, fuel, insurance.</p>
                     <a href="{{ route('envelopes.index') }}" class="inline-block mt-2 text-indigo-600 dark:text-indigo-400 hover:underline">Go to envelopes &rarr;</a>
@@ -372,7 +372,7 @@
                 </div>
 
                 @if (!empty($bars))
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5 space-y-5">
+                    <div class="card px-6 py-5 space-y-5">
                         @foreach ($bars as $bar)
                             <div>
                                 <div class="flex justify-between text-sm mb-1.5">
@@ -394,7 +394,7 @@
                     </div>
                 @endif
 
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <div class="card">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Mandatory Expenses</h3>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Average monthly spend over the last 6 months</p>
@@ -441,7 +441,7 @@
 
         @if ($mode === 'target')
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-5 text-sm text-gray-600 dark:text-gray-400 space-y-1.5">
+            <div class="card p-5 text-sm text-gray-600 dark:text-gray-400 space-y-1.5">
                 <p class="text-gray-700 dark:text-gray-300">
                     Enter your birth year and current contribution to see whether you're on track for retirement — and what monthly catch-up looks like if you're not.
                 </p>
@@ -452,7 +452,7 @@
             </div>
 
             <form method="GET" action="{{ route('planning', ['tab' => 'retirement']) }}"
-                  class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-5 space-y-5">
+                  class="card p-5 space-y-5">
                 <input type="hidden" name="tab" value="retirement">
                 <input type="hidden" name="mode" value="target">
 
@@ -585,7 +585,7 @@
 
                 {{-- Fidelity benchmarks --}}
                 @if (! empty($result['benchmarks']))
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                    <div class="card overflow-hidden">
                         <div class="px-5 py-3.5 border-b border-gray-100 dark:border-gray-700">
                             <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200">Fidelity Milestones</h3>
                             <p class="text-xs text-gray-400 dark:text-gray-500 mt-0.5">
@@ -619,20 +619,20 @@
                         </div>
                     </div>
                 @elseif ($result !== null && $annualIncome <= 0)
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-5 py-4 text-sm text-gray-500 dark:text-gray-400">
+                    <div class="card px-5 py-4 text-sm text-gray-500 dark:text-gray-400">
                         Fidelity milestones require income data. Add deposits to your cash accounts so the app can estimate your income, or enter annual expenses above.
                     </div>
                 @endif
 
             @elseif ($age !== null && $age >= $retirementAge)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-5 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
+                <div class="card px-5 py-6 text-center text-sm text-gray-500 dark:text-gray-400">
                     Retirement age must be greater than current age.
                 </div>
             @endif
 
         @else {{-- mode === 'trajectory': FIRE Forecast, formerly the standalone /forecast page --}}
 
-            <form method="GET" action="{{ route('planning', ['tab' => 'retirement']) }}" class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5 space-y-5">
+            <form method="GET" action="{{ route('planning', ['tab' => 'retirement']) }}" class="card p-5 space-y-5">
                 <input type="hidden" name="tab" value="retirement">
                 <input type="hidden" name="mode" value="trajectory">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
@@ -743,7 +743,7 @@
                             ? '$' . number_format($m['threshold'] / 1_000_000, 0) . 'M'
                             : '$500k';
                     @endphp
-                    <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4">
+                    <div class="card p-4">
                         <p class="text-xs text-gray-500 dark:text-gray-400">{{ $label }}</p>
                         @if ($m['hit'])
                             <p class="text-lg font-bold text-gray-900 dark:text-gray-100 mt-1">Year {{ $m['hit']['year'] }}</p>
@@ -755,7 +755,7 @@
                 @endforeach
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+            <div class="card p-5">
                 <div class="flex items-center justify-between mb-4">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $years }}-Year Projection</h3>
                     <div class="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400">
@@ -770,7 +770,7 @@
                 <canvas id="forecastChart" class="w-full" style="max-height:380px"></canvas>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div class="card overflow-hidden">
                 <div class="px-5 py-3 border-b border-gray-100 dark:border-gray-700">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">Year-by-Year (every 5 years)</h3>
                 </div>

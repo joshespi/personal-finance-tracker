@@ -31,7 +31,7 @@
             <x-flash />
 
             @if ($account->isCreditCard() && ($account->interest_rate || $account->billing_day))
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-5 py-4 flex flex-wrap gap-6 text-sm">
+                <div class="card px-5 py-4 flex flex-wrap gap-6 text-sm">
                     @if ($account->interest_rate)
                         @php
                             $owed = $account->amountOwed($account->current_balance);
@@ -57,13 +57,13 @@
             @endif
 
             @if ($account->notes)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <div class="card p-6">
                     <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ $account->notes }}</p>
                 </div>
             @endif
 
             @if (! is_null($savingsEnvelopes))
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <div class="card">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Savings Reconciliation</h3>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">What this account should hold vs. what it actually holds, based on the envelopes linked to it.</p>

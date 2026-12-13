@@ -16,7 +16,7 @@
         <div class="sm:px-6 lg:px-8 space-y-8">
 
             @if ($computed->isEmpty())
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
+                <div class="card p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
                     <p class="font-semibold text-gray-800 dark:text-gray-200">No pension tracked yet.</p>
                     <p>Track a defined-benefit pension (like a URS Tier&nbsp;1 pension) as three views: its present value in your net worth,
                        your accrual progress, and the retirement income it produces alongside your portfolio.</p>
@@ -28,7 +28,7 @@
                 @php $primary = $computed->first(); @endphp
 
                 {{-- ═══════════════ RETIREMENT INCOME FLOOR ═══════════════ --}}
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                <div class="card overflow-hidden">
                     <div class="px-6 py-5 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Retirement Income Floor</h3>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -86,7 +86,7 @@
 
                 {{-- Sensitivity form --}}
                 <form method="GET" action="{{ route('pensions.index') }}"
-                      class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-5">
+                      class="card p-5">
                     <p class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-4">Assumptions &mdash; slide these to test sensitivity</p>
                     <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-x-4 gap-y-4">
                         @php
@@ -123,7 +123,7 @@
                 {{-- ═══════════════ PER-PENSION: ACCRUAL + PRESENT VALUE ═══════════════ --}}
                 @foreach ($computed as $row)
                     @php $p = $row['pension']; @endphp
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                    <div class="card overflow-hidden">
                         <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between gap-3">
                             <div>
                                 <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ $demo->n($p->name) }}</h3>

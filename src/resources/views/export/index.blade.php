@@ -7,7 +7,7 @@
         <div class="sm:px-6 lg:px-8 space-y-4">
 
             {{-- Full backup --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 flex items-start justify-between gap-6">
+            <div class="card p-6 flex items-start justify-between gap-6">
                 <div>
                     <p class="font-semibold text-gray-900 dark:text-gray-100">Full Backup <span class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">JSON</span></p>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -26,7 +26,7 @@
 
             @if (auth()->user()->hasFeature(\App\Enums\Feature::Investing))
             {{-- Transactions CSV --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 flex items-start justify-between gap-6">
+            <div class="card p-6 flex items-start justify-between gap-6">
                 <div>
                     <p class="font-semibold text-gray-900 dark:text-gray-100">Transactions <span class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">CSV</span></p>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">All buy / sell / dividend transactions across every portfolio. Useful for importing into a spreadsheet or another app.</p>
@@ -41,7 +41,7 @@
             </div>
 
             {{-- Realized gains CSV --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 flex items-start justify-between gap-6">
+            <div class="card p-6 flex items-start justify-between gap-6">
                 <div>
                     <p class="font-semibold text-gray-900 dark:text-gray-100">Realized Gains <span class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">CSV</span></p>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Closed tax lots across all non-tax-advantaged portfolios. Includes buy date, sell date, holding period, and gain / loss per lot.</p>
@@ -59,7 +59,7 @@
 
             @if (auth()->user()->hasFeature(\App\Enums\Feature::Cash))
             {{-- CSV import --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 flex items-start justify-between gap-6 border-t-2 border-indigo-100 dark:border-indigo-900/40 mt-4">
+            <div class="card p-6 flex items-start justify-between gap-6 border-t-2 border-indigo-100 dark:border-indigo-900/40 mt-4">
                 <div>
                     <p class="font-semibold text-gray-900 dark:text-gray-100">Import transactions <span class="ml-1.5 text-xs px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">CSV</span></p>
                     <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">

@@ -5,7 +5,7 @@
 
     <div class="page-body">
         <div class="sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 space-y-6">
+            <div class="card p-6 space-y-6">
 
                 @if (session('output'))
                     <div class="bg-gray-900 dark:bg-gray-950 rounded-md px-4 py-3">

@@ -26,7 +26,7 @@
                 </x-stat-tile>
             @endif
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+            <div class="card overflow-hidden">
                 @if ($liabilities->isEmpty())
                     <div class="p-6 text-sm text-gray-500 dark:text-gray-400 text-center">No liabilities tracked yet.</div>
                 @else

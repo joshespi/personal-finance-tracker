@@ -3,7 +3,7 @@
     Params: $bal (array{cleared,uncleared,working}), $demo, $workingLabel (string)
     Shared by transaction-list.blade.php (single account) and all-transactions.blade.php (aggregate).
 --}}
-<div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-5 py-4">
+<div class="card px-5 py-4">
     <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
         <div>
             <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Cleared Balance</p>

@@ -84,7 +84,7 @@
                 </x-stat-tile>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+            <div class="card">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                     <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Income</h3>
                     <a href="{{ route('cash-accounts.index') }}"
@@ -109,12 +109,12 @@
                 @endif
             </div>
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+            <div class="card px-6 py-5">
                 <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">6-Month History</h3>
                 <canvas id="cashflowChart" height="110"></canvas>
             </div>
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+            <div class="card">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                     <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Spending by Envelope</h3>
                 </div>
@@ -165,15 +165,15 @@
         <div class="sm:px-6 lg:px-8 space-y-8">
 
             @if ($datasets->isEmpty())
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-8 text-center text-gray-500 dark:text-gray-400 text-sm">
+                <div class="card p-8 text-center text-gray-500 dark:text-gray-400 text-sm">
                     No envelope spending recorded in the last {{ $lookback }} months.
                 </div>
             @else
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                <div class="card px-6 py-5">
                     <canvas id="trendsChart" height="120"></canvas>
                 </div>
 
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-x-auto">
+                <div class="card overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead>
                             <tr class="border-b border-gray-100 dark:border-gray-700">
@@ -236,7 +236,7 @@
                 $drift   = $data['drift'];
             @endphp
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
+            <div class="card p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
                 <p class="text-gray-700 dark:text-gray-300">
                     The 50/30/20 rule splits monthly income into three buckets:
                     <strong>50% needs</strong> (rent, utilities, groceries, insurance — fixed costs you can't easily cut),
@@ -263,7 +263,7 @@
                     {{ (float) $targets['discretionary'] }},
                     {{ (float) $targets['savings'] }}
                 )"
-                class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5 space-y-4"
+                class="card px-6 py-5 space-y-4"
             >
                 <div>
                     <p class="text-sm font-semibold text-gray-800 dark:text-gray-200">Try any amount</p>
@@ -303,7 +303,7 @@
             </div>
 
             @if (! $hasData)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
+                <div class="card p-6 text-sm text-gray-600 dark:text-gray-400 space-y-2">
                     <p class="font-semibold text-gray-800 dark:text-gray-200">No income recorded in the last 6 months.</p>
                     <p>Add income entries so the calculator can compute your allocation ratios.</p>
                     <a href="{{ route('ready-to-assign') }}" class="inline-block mt-2 text-indigo-600 dark:text-indigo-400 hover:underline">Go to Ready to Assign &rarr;</a>
@@ -344,7 +344,7 @@
                     </x-stat-tile>
                 </div>
 
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5 space-y-3">
+                <div class="card px-6 py-5 space-y-3">
                     <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Your allocation</p>
                     <div class="flex w-full h-6 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-700">
                         @php
@@ -365,7 +365,7 @@
 
                 <x-budget-rule-drift-banner :drift="$drift" :ratios="$ratios" detailed />
 
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5 space-y-4">
+                <div class="card px-6 py-5 space-y-4">
                     <div class="flex items-center justify-between">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Where the 20% should go</h3>
                         <span class="text-xs uppercase tracking-wide font-semibold {{ $data['phase'] === 'funded' ? 'text-emerald-600 dark:text-emerald-400' : 'text-indigo-600 dark:text-indigo-400' }}">

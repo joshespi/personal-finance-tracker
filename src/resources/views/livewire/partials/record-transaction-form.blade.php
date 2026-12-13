@@ -10,7 +10,7 @@
     Shared by transaction-list.blade.php (single account) and all-transactions.blade.php (aggregate).
 --}}
 @if ($accounts === null || $accounts->isNotEmpty())
-    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg mt-8">
+    <div class="card mt-8">
         <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Record Transaction</h3>
         </div>

@@ -29,13 +29,13 @@
             <x-flash />
 
             @if ($manualAsset->description)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <div class="card p-6">
                     <p class="text-sm text-gray-700 dark:text-gray-300">{{ $manualAsset->description }}</p>
                 </div>
             @endif
 
             @if ($manualAsset->isProxyTracked())
-                <div class="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-700 sm:rounded-lg p-4 text-sm">
+                <div class="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-700 p-4 text-sm">
                     <p class="font-medium text-indigo-700 dark:text-indigo-300">Proxy-tracked via {{ $manualAsset->proxyAsset?->symbol ?? '—' }}</p>
                     <p class="mt-1 text-indigo-600 dark:text-indigo-400">
                         Anchor: {{ $manualAsset->anchor_value ? $demo->amt((float) $manualAsset->anchor_value) : '—' }}
@@ -57,7 +57,7 @@
                     $pl        = ($cost !== null && $value !== null) ? $value - $cost : null;
                     $plPct     = ($pl !== null && $cost > 0) ? ($pl / $cost) * 100 : null;
                 @endphp
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="card p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <p class="text-xs uppercase text-gray-500 dark:text-gray-400">Cost Basis</p>
                         <p class="mt-1 font-mono text-lg text-gray-900 dark:text-gray-100">
@@ -93,7 +93,7 @@
                     $assetValue = $manualAsset->currentValue();
                     $equity     = $assetValue > 0 ? $assetValue - $totalDebt : null;
                 @endphp
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <div class="card p-6">
                     <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4 uppercase tracking-wide">Linked Liabilities</h3>
                     <div class="space-y-2">
                         @foreach ($manualAsset->liabilities as $liability)

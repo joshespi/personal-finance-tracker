@@ -10,7 +10,7 @@
 
     <div class="page-body">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+            <div class="card p-6">
                 <p class="text-sm text-gray-500 dark:text-gray-400 mb-6">
                     Records a linked withdrawal and deposit across two accounts — e.g. paying a credit card
                     bill from checking, or moving savings into a checking account. Neither leg is charged to an

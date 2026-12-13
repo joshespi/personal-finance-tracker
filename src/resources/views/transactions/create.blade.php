@@ -10,7 +10,7 @@
 
     <div class="page-body">
         <div class="sm:px-6 lg:px-8">
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+            <div class="card p-6">
                 <form method="POST" action="{{ route('portfolios.transactions.store', $portfolio) }}" class="space-y-6"
                       x-data="transactionForm()">
                     @csrf

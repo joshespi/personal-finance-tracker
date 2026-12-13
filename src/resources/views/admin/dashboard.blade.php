@@ -17,7 +17,7 @@
                     ['New (7d)',      $stats['new_users_7d'],       'text-teal-600 dark:text-teal-400'],
                     ['New (30d)',     $stats['new_users_30d'],      'text-cyan-600 dark:text-cyan-400'],
                 ] as [$label, $value, $color])
-                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5">
+                    <div class="card p-5">
                         <p class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{{ $label }}</p>
                         <p class="mt-1 text-3xl font-bold {{ $color }}">{{ number_format($value) }}</p>
                     </div>
@@ -27,29 +27,29 @@
             {{-- Nav cards --}}
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <a href="{{ route('admin.users.index') }}"
-                   class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5 hover:ring-2 hover:ring-indigo-400 transition group">
+                   class="card p-5 hover:ring-2 hover:ring-indigo-400 transition group">
                     <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Manage Users</p>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Edit, impersonate, or remove accounts</p>
                 </a>
                 <a href="{{ route('admin.settings') }}"
-                   class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5 hover:ring-2 hover:ring-indigo-400 transition group">
+                   class="card p-5 hover:ring-2 hover:ring-indigo-400 transition group">
                     <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Settings</p>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">App-wide configuration and email</p>
                 </a>
                 <a href="{{ route('admin.activity') }}"
-                   class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5 hover:ring-2 hover:ring-indigo-400 transition group">
+                   class="card p-5 hover:ring-2 hover:ring-indigo-400 transition group">
                     <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Activity Log</p>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Full filterable event history</p>
                 </a>
                 <a href="{{ route('admin.tools') }}"
-                   class="bg-white dark:bg-gray-800 rounded-lg shadow-sm p-5 hover:ring-2 hover:ring-indigo-400 transition group">
+                   class="card p-5 hover:ring-2 hover:ring-indigo-400 transition group">
                     <p class="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400">Tools</p>
                     <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Maintenance commands, backfill snapshots</p>
                 </a>
             </div>
 
             {{-- Recent signups --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+            <div class="card overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200">Recent Signups</h3>
                     <a href="{{ route('admin.users.index') }}" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">All users &rarr;</a>

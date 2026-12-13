@@ -15,7 +15,7 @@
             <x-flash />
 
             @forelse ($portfolios as $portfolio)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <div class="card">
                     <div class="p-6 flex items-start justify-between">
                         <div>
                             <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
@@ -45,7 +45,7 @@
                 </div>
             @empty
                 @if ($closedPortfolios->isEmpty())
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-center text-gray-500 dark:text-gray-400">
+                    <div class="card p-6 text-center text-gray-500 dark:text-gray-400">
                         No portfolios yet.
                         <a href="{{ route('portfolios.create') }}" class="text-indigo-600 dark:text-indigo-400 hover:underline ms-1">Create one.</a>
                     </div>
@@ -62,7 +62,7 @@
 
                     <div x-show="open" x-cloak class="mt-3 space-y-4">
                         @foreach ($closedPortfolios as $portfolio)
-                            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg opacity-75">
+                            <div class="card opacity-75">
                                 <div class="p-6 flex items-start justify-between">
                                     <div>
                                         <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">

@@ -7,7 +7,7 @@
 
 {{-- Filter bar --}}
 <form method="GET" action="{{ $formUrl }}"
-      class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-5 py-4 flex flex-wrap gap-3 items-end">
+      class="card px-5 py-4 flex flex-wrap gap-3 items-end">
     <input type="hidden" name="sort" value="{{ request('sort') }}">
     <input type="hidden" name="dir"  value="{{ request('dir') }}">
 
@@ -65,7 +65,7 @@
     @endif
 </form>
 
-<div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+<div class="card overflow-hidden">
     @if ($transactions->isEmpty())
         <div class="p-6 text-sm text-gray-500 dark:text-gray-400 text-center">No transactions found.</div>
     @else

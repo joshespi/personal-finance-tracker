@@ -11,7 +11,7 @@
         <div class="sm:px-6 lg:px-8 space-y-6">
 
             @if (empty($years))
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-sm text-gray-500 dark:text-gray-400">
+                <div class="card p-6 text-sm text-gray-500 dark:text-gray-400">
                     No dividend transactions recorded yet. Add a transaction with type <span class="font-mono">Dividend</span> from any portfolio's transaction form.
                 </div>
             @else
@@ -50,14 +50,14 @@
                 </div>
 
                 {{-- Monthly bar chart --}}
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <div class="card p-6">
                     <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4">Monthly Breakdown — {{ $selectedYear }}</h3>
                     <canvas id="dividendChart" height="100"></canvas>
                 </div>
 
                 {{-- Per-ticker table --}}
                 @if ($byAsset->isNotEmpty())
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                    <div class="card overflow-hidden">
                         <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                             <h3 class="text-sm font-semibold text-gray-700 dark:text-gray-300">By Ticker — {{ $selectedYear }}</h3>
                         </div>
@@ -94,7 +94,7 @@
                         </div>
                     </div>
                 @else
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-sm text-gray-500 dark:text-gray-400">
+                    <div class="card p-6 text-sm text-gray-500 dark:text-gray-400">
                         No dividend transactions in {{ $selectedYear }}.
                     </div>
                 @endif

@@ -14,7 +14,7 @@
                 </div>
             @endif
 
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 space-y-5">
+            <div class="card p-6 space-y-5">
                 <div>
                     <h3 class="font-semibold text-gray-900 dark:text-gray-100">Upload any transaction CSV</h3>
                     <p class="mt-2 text-sm text-gray-600 dark:text-gray-400">

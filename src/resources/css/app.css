@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+    /* White content card. Change card styling here, not in the views. */
+    .card {
+        @apply bg-white dark:bg-gray-800 shadow-sm;
+    }
+}
+
 
 .finance-canvas {
     --paper: #f9fafb;

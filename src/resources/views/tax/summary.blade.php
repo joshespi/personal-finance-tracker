@@ -44,15 +44,15 @@
                     @endphp
 
                     <div class="grid sm:grid-cols-3 gap-4">
-                        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                        <div class="card p-5">
                             <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Total Realized</p>
                             <p class="text-2xl font-bold {{ $cls($total) }}">{{ $fmt($total) }}</p>
                         </div>
-                        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                        <div class="card p-5">
                             <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Short-term <span class="font-normal">(held &lt; 1 year)</span></p>
                             <p class="text-2xl font-bold {{ $cls($short) }}">{{ $fmt($short) }}</p>
                         </div>
-                        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                        <div class="card p-5">
                             <p class="text-xs text-gray-500 dark:text-gray-400 mb-1">Long-term <span class="font-normal">(held &ge; 1 year)</span></p>
                             <p class="text-2xl font-bold {{ $cls($long) }}">{{ $fmt($long) }}</p>
                         </div>
@@ -62,7 +62,7 @@
                     @foreach (['short' => 'Short-term', 'long' => 'Long-term'] as $key => $label)
                         @php $lots = $yearDetail["{$key}_lots"]; @endphp
                         @if ($lots->isNotEmpty())
-                            <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                            <div class="card overflow-hidden">
                                 <div class="px-5 py-3 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">{{ $label }} Lots</h3>
                                     <span class="text-xs {{ $cls($yearDetail["{$key}_gain"]) }} font-medium">
@@ -125,7 +125,7 @@
 
                     {{-- Multi-year overview --}}
                     @if ($byYear->count() > 1)
-                        <div class="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="card overflow-hidden">
                             <div class="px-5 py-3 border-b border-gray-100 dark:border-gray-700">
                                 <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-100">All Years</h3>
                             </div>

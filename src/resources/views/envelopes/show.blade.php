@@ -110,14 +110,14 @@
             </div>
 
             @if ($envelope->notes)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                <div class="card px-6 py-5">
                     <h3 class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-3">Notes</h3>
                     <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap break-words">{{ $envelope->notes }}</p>
                 </div>
             @endif
 
             {{-- Add Transaction --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+            <div class="card">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                     <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Record Transaction</h3>
                 </div>
@@ -174,7 +174,7 @@
 
             {{-- Invest from this envelope --}}
             @if ($cashAccounts->isNotEmpty() && $portfolios->isNotEmpty())
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <div class="card">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Invest From This Envelope</h3>
                     </div>
@@ -258,7 +258,7 @@
                     'delete_url'  => route('cash-accounts.transactions.destroy', $t),
                 ]))->sortByDesc(fn ($r) => $r['date']->timestamp)->values();
             @endphp
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+            <div class="card">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                     <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Transactions</h3>
                 </div>

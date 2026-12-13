@@ -48,7 +48,7 @@
             @endif
 
             @if (! $hasPortfolios && ! $hasMoneyData)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-8 text-center">
+                <div class="card p-8 text-center">
                     <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">Welcome to your financial tracker</h3>
                     <p class="text-gray-500 dark:text-gray-400 mb-6">Get started by adding any of the following:</p>
                     <div class="flex flex-wrap justify-center gap-3">
@@ -298,7 +298,7 @@
 
                 @if ($showNetWorthChart)
                     {{-- Portfolio value chart with time range toggles --}}
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                    <div class="card px-6 py-5">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                             <div>
                                 <div class="flex items-center gap-3">
@@ -319,7 +319,7 @@
 
                 @if ($showCalendarHeatmap)
                     {{-- Day-over-day change calendar, GitHub-contribution-style --}}
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                    <div class="card px-6 py-5">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
                             <div>
                                 <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Daily Change Calendar</h3>
@@ -344,7 +344,7 @@
 
                 {{-- Benchmark comparison toggle (shows when benchmark data exists) --}}
                 @if ($showBenchmark)
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                    <div class="card px-6 py-5">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                             <div>
                                 <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Benchmark Comparison</h3>
@@ -358,7 +358,7 @@
 
                 {{-- Asset allocation donut --}}
                 @if ($showAllocation)
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                    <div class="card px-6 py-5">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 mb-4">Asset Allocation</h3>
                         <div class="flex flex-col sm:flex-row items-center gap-8">
                             <div class="w-56 h-56 sm:w-64 sm:h-64 mx-auto sm:mx-0 shrink-0 relative"><canvas id="allocationDonut"></canvas></div>
@@ -383,7 +383,7 @@
 
                 {{-- Global rebalancing --}}
                 @if (!empty($rebalancing) && $show['rebalancing'])
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                    <div class="card px-6 py-5">
                         <div class="flex items-center justify-between mb-4">
                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Global Rebalancing</h3>
                             <a href="{{ route('profile.edit') }}#investment-targets"
@@ -393,17 +393,17 @@
                             <table class="min-w-full text-sm">
                                 <thead>
                                     <tr class="text-xs text-gray-500 dark:text-gray-400 uppercase">
-                                        <th class="text-left py-2 pr-4">Class</th>
+                                        <th class="text-left py-2 px-4">Class</th>
                                         <th class="text-right py-2 px-4">Current</th>
                                         <th class="text-right py-2 px-4">Target</th>
                                         <th class="text-right py-2 px-4">Drift</th>
-                                        <th class="text-right py-2 pl-4">To Buy / Sell</th>
+                                        <th class="text-right py-2 px-4">To Buy / Sell</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-100 dark:divide-gray-700">
                                     @foreach ($rebalancing as $row)
                                         <tr>
-                                            <td class="py-2 pr-4 font-medium text-gray-900 dark:text-gray-100">{{ $row['label'] }}</td>
+                                            <td class="py-2 px-4 font-medium text-gray-900 dark:text-gray-100">{{ $row['label'] }}</td>
                                             <td class="py-2 px-4 text-right font-mono text-gray-700 dark:text-gray-300">
                                                 ${{ $demo->amt($row['current_val'], 0) }}
                                                 <span class="text-gray-400">({{ $row['current_pct'] }}%)</span>
@@ -414,7 +414,7 @@
                                             <td class="py-2 px-4 text-right font-mono {{ abs($row['drift_pct']) >= 3 ? ($row['drift_pct'] < 0 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400') : 'text-gray-400' }}">
                                                 {{ $row['drift_pct'] > 0 ? '+' : '' }}{{ number_format($row['drift_pct'], 1) }}%
                                             </td>
-                                            <td class="py-2 pl-4 text-right font-mono {{ $row['diff'] < 0 ? 'text-red-600 dark:text-red-400' : ($row['diff'] > 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-400') }}">
+                                            <td class="py-2 px-4 text-right font-mono {{ $row['diff'] < 0 ? 'text-red-600 dark:text-red-400' : ($row['diff'] > 0 ? 'text-green-600 dark:text-green-400' : 'text-gray-400') }}">
                                                 {{ $row['diff'] >= 0 ? '+' : '' }}${{ $demo->amt(abs($row['diff']), 0) }}
                                                 <span class="text-xs text-gray-400">{{ $row['diff'] > 0 ? 'buy' : ($row['diff'] < 0 ? 'sell' : '—') }}</span>
                                             </td>
@@ -445,7 +445,7 @@
                             'portfolios'      => $h['portfolios'],
                         ])->values()->all();
                     @endphp
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg"
+                    <div class="card"
                          x-data="holdingsSort({{ json_encode($demo->scrambleHoldings($holdingsRows)) }})">
                         <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">All Holdings</h3>
@@ -543,7 +543,7 @@
                                                 <div class="text-xs font-medium text-gray-400 dark:text-gray-500 uppercase tracking-wide mb-2 pt-2">Held in</div>
                                                 <div class="flex flex-wrap gap-3">
                                                     <template x-for="p in h.portfolios" :key="p.id">
-                                                        <div class="min-w-[150px] rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 shadow-sm">
+                                                        <div class="min-w-[150px] border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 px-3 py-2 shadow-sm">
                                                             <div class="font-semibold text-gray-900 dark:text-gray-100 text-sm" x-text="p.name"></div>
                                                             <div class="text-xs text-gray-500 dark:text-gray-400 mt-0.5" x-text="fmtQty(p.qty) + ' shares'"></div>
                                                             <div class="text-xs font-mono font-semibold text-gray-700 dark:text-gray-300 mt-0.5" x-text="fmtMoney(p.value)"></div>
@@ -561,7 +561,7 @@
 
                 @if ($hasPortfolios && $show['portfolios'])
                 {{-- Per-portfolio breakdown --}}
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <div class="card">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Portfolios</h3>
                     </div>

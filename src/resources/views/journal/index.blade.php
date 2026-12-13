@@ -22,7 +22,7 @@
             @endif
 
             {{-- New entry form --}}
-            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+            <div class="card p-6">
                 <h3 class="text-base font-semibold text-gray-800 dark:text-gray-100 mb-4">New Entry</h3>
 
                 <form method="POST" action="{{ route('portfolios.journal.store', $portfolio) }}" class="space-y-4">
@@ -61,7 +61,7 @@
 
             {{-- Entry list --}}
             @forelse ($entries as $entry)
-                <article class="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <article class="card p-6">
                     <div class="flex items-start justify-between gap-4 mb-3">
                         <div>
                             <time class="text-xs text-gray-400 dark:text-gray-500">

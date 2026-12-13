@@ -112,7 +112,7 @@
 
             {{-- Value history chart with time range toggles --}}
             @if ($chartData->count() > 1)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                <div class="card px-6 py-5">
                     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                         <div>
                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Portfolio Value History</h3>
@@ -125,7 +125,7 @@
 
                 {{-- Benchmark comparison --}}
                 @if (!empty($benchmarkData))
-                    <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5">
+                    <div class="card px-6 py-5">
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                             <div>
                                 <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Benchmark Comparison</h3>
@@ -140,7 +140,7 @@
 
             {{-- Asset allocation donut --}}
             @if ($allocation['holdings']->isNotEmpty())
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-5"
+                <div class="card px-6 py-5"
                      x-data="{ visOpen: false }">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Allocation</h3>
@@ -260,7 +260,7 @@
                 })->values()->all();
                 $ccy = $portfolio->currency;
             @endphp
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg"
+            <div class="card"
                  x-data="holdingsSort({{ json_encode($demo->scrambleHoldings($holdingsRows)) }})">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                     <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Holdings</h3>
@@ -365,7 +365,7 @@
 
             {{-- Realized P&L --}}
             @if ($realizedGains['lots']->isNotEmpty())
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <div class="card">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                         <div>
                             <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Realized Gains / Losses (FIFO)</h3>
@@ -439,7 +439,7 @@
             @endif
 
             {{-- Pie / Rebalancing --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg" x-data="{ addOpen: false }">
+            <div class="card" x-data="{ addOpen: false }">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                     <div>
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Portfolio Pie</h3>
@@ -535,7 +535,7 @@
 
             {{-- Dividend / Income --}}
             @if ($incomeByAsset->isNotEmpty())
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+                <div class="card">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Dividend / Income Received</h3>
                     </div>
@@ -563,7 +563,7 @@
             @endif
 
             {{-- Manual Assets --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg">
+            <div class="card">
                 <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
                     <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Manual Assets</h3>
                     <a href="{{ route('portfolios.manual-assets.create', $portfolio) }}"

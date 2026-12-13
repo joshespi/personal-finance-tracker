@@ -32,7 +32,7 @@
             <x-flash />
 
             @if ($liability->notes)
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+                <div class="card p-6">
                     <p class="text-sm text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{{ $liability->notes }}</p>
                 </div>
             @endif

@@ -15,7 +15,7 @@
     <div class="page-body">
         <div class="sm:px-6 lg:px-8">
             <x-flash class="mb-4 mx-4 sm:mx-0" />
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+            <div class="card p-6">
                 <div class="mb-6 p-3 bg-gray-50 dark:bg-gray-700 rounded-md flex items-center justify-between gap-4">
                     <div>
                         <p class="text-xs text-gray-500 dark:text-gray-400">Symbol</p>

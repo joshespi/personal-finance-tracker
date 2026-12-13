@@ -59,7 +59,7 @@
             @if ($envelopes->isNotEmpty())
 
                 {{-- RTA Banner --}}
-                <div class="sm:rounded-lg px-6 py-4 flex items-center justify-between gap-6
+                <div class="px-6 py-4 flex items-center justify-between gap-6
                     @if ($readyToAssign > 0) bg-green-600 dark:bg-green-700
                     @elseif ($readyToAssign < 0) bg-red-600 dark:bg-red-700
                     @else bg-gray-500 dark:bg-gray-600
@@ -113,7 +113,7 @@
             @endif
 
             @if ($envelopes->isEmpty())
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6 text-sm text-gray-500 dark:text-gray-400 text-center">
+                <div class="card p-6 text-sm text-gray-500 dark:text-gray-400 text-center">
                     No envelopes yet. Create one for each spending category (Groceries, Rent, Fun Money…).
                 </div>
             @else
@@ -145,7 +145,7 @@
 
                     {{-- Groups --}}
                     @foreach ($groups as $groupName => $groupEnvelopes)
-                        <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden mb-3"
+                        <div class="card overflow-hidden mb-3"
                              x-show="groupVisible('{{ $groupName }}')">
 
                             {{-- Group header --}}

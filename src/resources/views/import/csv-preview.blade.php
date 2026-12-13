@@ -29,7 +29,7 @@
             @endif
 
             {{-- Summary --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg px-6 py-4 flex flex-wrap items-center gap-8">
+            <div class="card px-6 py-4 flex flex-wrap items-center gap-8">
                 <div>
                     <p class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Rows in file</p>
                     <p class="text-2xl font-semibold font-mono text-gray-900 dark:text-gray-100">{{ number_format(count($rows)) }}</p>
@@ -60,7 +60,7 @@
                 @csrf
 
                 {{-- Column mapping --}}
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                <div class="card overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Map columns</h3>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -98,7 +98,7 @@
                 </div>
 
                 {{-- Account destination --}}
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                <div class="card overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Destination accounts</h3>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5"
@@ -149,7 +149,7 @@
                 </div>
 
                 {{-- Live preview --}}
-                <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+                <div class="card overflow-hidden">
                     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700">
                         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">Preview</h3>
                         <p class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">First 20 rows as they'll import (date shown raw; parsed with the format above)</p>

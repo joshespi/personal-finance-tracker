@@ -5,7 +5,7 @@
             name in each row's subtitle (only meaningful in the cross-account ledger).
     Shared by transaction-list.blade.php (single account) and all-transactions.blade.php (aggregate).
 --}}
-<div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg mt-8">
+<div class="card mt-8">
     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between">
         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ $heading }}</h3>
         <a href="{{ route('scheduled-transactions.create') }}"

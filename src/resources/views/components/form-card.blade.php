@@ -1,7 +1,7 @@
 @props(['action', 'method' => 'POST', 'submit', 'cancel'])
 
 {{-- White card holding a create/edit form: CSRF + method spoofing, the fields (slot), then Save / Cancel. --}}
-<div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+<div class="card p-6">
     <form method="POST" action="{{ $action }}" {{ $attributes->merge(['class' => 'space-y-6']) }}>
         @csrf
         @if ($method !== 'POST')

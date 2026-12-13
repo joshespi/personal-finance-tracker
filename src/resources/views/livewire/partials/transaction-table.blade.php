@@ -16,7 +16,7 @@
     the inherited view scope rather than through the include array, same as $sortField above.
     Shared by transaction-list.blade.php (single account) and all-transactions.blade.php (aggregate).
 --}}
-<div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg mt-8">
+<div class="card mt-8">
     <div class="px-6 py-4 border-b border-gray-100 dark:border-gray-700 flex flex-wrap items-center gap-3 justify-between">
         <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100">{{ $heading }}</h3>
 

@@ -7,7 +7,7 @@
         <div class="sm:px-6 lg:px-8 space-y-4">
 
             {{-- Filters --}}
-            <form method="GET" class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-4 flex flex-wrap gap-3 items-end">
+            <form method="GET" class="card p-4 flex flex-wrap gap-3 items-end">
                 <div>
                     <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1">User</label>
                     <select name="user_id" class="text-sm border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 rounded-md shadow-sm">
@@ -33,7 +33,7 @@
             </form>
 
             {{-- Log table --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-x-auto">
+            <div class="card overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 text-sm">
                     <thead class="bg-gray-50 dark:bg-gray-700">
                         <tr>

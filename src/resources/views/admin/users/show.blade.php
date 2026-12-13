@@ -11,7 +11,7 @@
         <div class="sm:px-6 lg:px-8 space-y-6">
 
             {{-- User info card --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg p-6">
+            <div class="card p-6">
                 <div class="flex items-start justify-between">
                     <div class="space-y-1">
                         <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ $user->name }}</h3>
@@ -68,7 +68,7 @@
             </div>
 
             {{-- Login history --}}
-            <div class="bg-white dark:bg-gray-800 shadow-sm sm:rounded-lg overflow-hidden">
+            <div class="card overflow-hidden">
                 <div class="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
                     <h3 class="text-sm font-semibold text-gray-800 dark:text-gray-200">Recent Logins</h3>
                 </div>
