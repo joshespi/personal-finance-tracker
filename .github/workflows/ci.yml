@@ -1,7 +1,8 @@
 name: CI
 
-# Checks run on every PR and push. A deploy happens only when the checks pass
-# AND one of these is true:
+# Checks run on every PR and push to main. A v* tag push skips them and
+# instead requires main's earlier run for the same commit to have passed. A
+# deploy happens only when the checks pass AND one of these is true:
 #   - a v* tag was pushed (and that tag's commit is on main), or
 #   - a push to main came from a merged PR that carried the "deploy" label.
 #
@@ -30,41 +31,43 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# A v* tag points at a commit that already ran the full suite when it was pushed
+# to main, so tag pushes skip the suites and docker-build; gate checks that
+# earlier run instead.
 jobs:
-  test:
-    name: Lint, audit, test
+  lint:
+    name: Pint and dependency audit
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
-    defaults:
+    defaults: &src-defaults
       run:
         working-directory: src
     steps:
       - uses: actions/checkout@v7
 
       # Same PHP and Node versions as docker/php/Dockerfile.
-      - uses: shivammathur/setup-php@v2
+      - &setup-php
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
           extensions: mbstring, bcmath, exif, gd, pdo_sqlite
           ini-values: memory_limit=512M
           coverage: none
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: src/package-lock.json
-
-      - name: Find Composer cache dir
+      - &composer-cache-dir
+        name: Find Composer cache dir
         id: composer-cache
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v6
+      - &cache-composer
+        uses: actions/cache@v6
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-${{ hashFiles('src/composer.lock') }}
           restore-keys: composer-${{ runner.os }}-
 
-      - name: Composer install
+      - &install-composer-deps
+        name: Composer install
         run: composer install --no-interaction --prefer-dist --no-progress
 
       - name: Dependency audit
@@ -73,15 +76,41 @@ jobs:
       - name: Lint (Pint)
         run: vendor/bin/pint --test
 
+  js:
+    name: JS unit tests
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    defaults: *src-defaults
+    steps:
+      - uses: actions/checkout@v7
+      - &setup-node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: src/package-lock.json
+      - &install-node-deps
+        run: npm ci --no-audit --no-fund
+      - run: npm run test
+
+  phpunit:
+    name: Asset build and PHPUnit
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    defaults: *src-defaults
+    steps:
+      - uses: actions/checkout@v7
+      - *setup-php
+      - *composer-cache-dir
+      - *cache-composer
+      - *install-composer-deps
+      - *setup-node
+      - *install-node-deps
+
       # Views use @vite, so feature tests need a built manifest. This also
       # catches a broken asset build before it reaches the server.
       - name: Build assets
-        run: |
-          npm ci --no-audit --no-fund
-          npm run build
-
-      - name: JS unit tests (vitest)
-        run: npm run test
+        run: npm run build
 
       # phpunit.xml + tests/bootstrap.php force sqlite :memory: and the other
       # test env vars; the app only needs a key to boot. vendor/bin/phpunit,
@@ -91,24 +120,99 @@ jobs:
           echo "APP_KEY=base64:$(openssl rand -base64 32)" > .env
           vendor/bin/phpunit
 
-  docker-build:
-    name: Docker image builds
+  bats:
+    name: Deploy script tests
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: docker build -f docker/php/Dockerfile .
+      - uses: bats-core/bats-action@4.1.0
+        with:
+          bats-version: 1.14.0
+          support-install: false
+          assert-install: false
+          detik-install: false
+          file-install: false
+      - run: bats tests/scripts
+
+  # Keep the existing required check name. Fail it if any suite failed or was
+  # skipped. Skipped itself on tag pushes, where the suites never run.
+  test:
+    # gate looks this job up by name; rename it there too.
+    name: Lint, audit, test
+    needs: [lint, js, phpunit, bats]
+    if: always() && github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all suites to pass
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Suite results: $RESULTS"
+          for result in $RESULTS; do [[ "$result" == success ]] || exit 1; done
+
+  # The image only copies files from docker/, so skip building it when nothing
+  # that shapes it changed. ci.yml is listed so edits to this job still run it.
+  changes:
+    # gate looks this job up by name; rename it there too.
+    name: Detect Docker changes
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    outputs:
+      docker: ${{ steps.filter.outputs.docker }}
+    steps:
+      # paths-filter reads PR files from the API but needs a checkout to diff
+      # pushes (against the previous commit on main).
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push'
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            docker:
+              - 'docker/**'
+              - 'docker-compose.yml'
+              - '.github/workflows/ci.yml'
+
+  docker-build:
+    # gate looks this job up by name; rename it there too.
+    name: Docker image builds
+    needs: changes
+    if: needs.changes.outputs.docker == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/php/Dockerfile
+          push: false
+          cache-from: type=gha
+          # Only main writes the layer cache; PR runs read it but would only churn
+          # the 10 GB repo cache with layers no other branch can use.
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max' || '' }}
 
   gate:
     name: Should this deploy?
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    # Job-level permissions replace the workflow's, so repeat those it needs.
+    # actions: read lets it read earlier runs to check a tagged commit passed CI.
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
     outputs:
       deploy: ${{ steps.decide.outputs.deploy }}
       ref: ${{ steps.decide.outputs.ref }}
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          # Only tag pushes need history for the ancestry check.
+          fetch-depth: ${{ github.ref_type == 'tag' && '0' || '1' }}
 
       - id: decide
         env:
@@ -119,6 +223,32 @@ jobs:
               echo "::error::Tag $GITHUB_REF_NAME points at a commit that is not on main; not deploying."
               exit 1
             fi
+
+            # Tag pushes skip the suites, so require that a completed push run
+            # of this workflow on main passed them for this exact commit, with
+            # the image build passed or skipped. Skipped only counts when the
+            # Docker change check itself succeeded (it also skips the build when
+            # it fails). A cancelled or failed run does not count. Uses each run's latest attempt, so a re-run that
+            # passed counts.
+            tested=false
+            for run in $(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&event=push&branch=main&status=completed" \
+                --jq '.workflow_runs[] | select(.path == ".github/workflows/ci.yml") | .id'); do
+              ok=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '
+                [.jobs[] | {(.name): .conclusion}] | add // {}
+                | .["Lint, audit, test"] == "success"
+                  and .["Detect Docker changes"] == "success"
+                  and (.["Docker image builds"] | . == "success" or . == "skipped")')
+              if [[ "$ok" == true ]]; then
+                tested=true
+                echo "CI run $run on main passed for $GITHUB_SHA"
+                break
+              fi
+            done
+            if [[ "$tested" != true ]]; then
+              echo "::error::No passing CI run on main for $GITHUB_SHA. Wait for main's run to pass, then re-run this job."
+              exit 1
+            fi
+
             echo "Deploying tag $GITHUB_REF_NAME"
             echo "deploy=true" >> "$GITHUB_OUTPUT"
             echo "ref=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
@@ -138,7 +268,9 @@ jobs:
   deploy:
     name: Deploy to core-services
     needs: [test, docker-build, gate]
-    if: needs.gate.outputs.deploy == 'true'
+    # test and docker-build are skipped on tag pushes, and docker-build when
+    # nothing under docker/ changed; skipped is fine, failed or cancelled is not.
+    if: ${{ !failure() && !cancelled() && needs.gate.outputs.deploy == 'true' }}
     runs-on: [self-hosted, homelab]
     environment: production
     concurrency:
