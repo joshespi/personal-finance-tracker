@@ -90,7 +90,10 @@ jobs:
           cache-dependency-path: src/package-lock.json
       - &install-node-deps
         run: npm ci --no-audit --no-fund
+      # laravel-vite-plugin refuses to start under CI=true unless bypassed.
       - run: npm run test
+        env:
+          LARAVEL_BYPASS_ENV_CHECK: '1'
 
   phpunit:
     name: Asset build and PHPUnit
