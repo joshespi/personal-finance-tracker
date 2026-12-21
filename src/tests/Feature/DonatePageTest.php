@@ -39,7 +39,50 @@ class DonatePageTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('donate'))
             ->assertOk()
-            ->assertSee('data-qr="bc1qexampleaddress0000"', false);
+            ->assertSee('data-qr="bc1qexampleaddress0000"', false)
+            ->assertSee('aria-label="QR code for Bitcoin address"', false)
+            ->assertSee("navigator.clipboard.writeText('bc1qexampleaddress0000')", false);
+    }
+
+    public function test_bitcoin_copy_button_escapes_address_for_javascript(): void
+    {
+        config(['donate.btc_address' => "bc1q'</x>"]);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('donate'))
+            ->assertOk()
+            ->assertSee("writeText('bc1q\\u0027\\u003C\\/x\\u003E')", false)
+            ->assertDontSee("writeText('bc1q'</x>')", false);
+    }
+
+    public function test_hides_bitcoin_section_when_address_blank(): void
+    {
+        config(['donate.btc_address' => '']);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('donate'))
+            ->assertOk()
+            ->assertDontSee('navigator.clipboard', false)
+            ->assertDontSeeText('BTC address');
+    }
+
+    public function test_venmo_qr_has_accessible_label(): void
+    {
+        config(['donate.venmo_username' => 'someone']);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('donate'))
+            ->assertOk()
+            ->assertSee('aria-label="QR code for Venmo @someone"', false);
+    }
+
+    public function test_shows_github_sponsors_link(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('donate'))
+            ->assertOk()
+            ->assertSee('href="https://github.com/sponsors/joshespi"', false)
+            ->assertSeeText('Sponsor on GitHub');
     }
 
     public function test_venmo_handle_is_url_encoded_in_link_and_qr(): void

@@ -45,6 +45,22 @@ class BladeComponentsTest extends TestCase
         $this->blade('<x-btn variant="nope">X</x-btn>')->assertSee('bg-white dark:bg-gray-700', false);
     }
 
+    public function test_btn_size_is_independent_of_variant_and_defaults_to_small(): void
+    {
+        $this->blade('<x-btn>X</x-btn>')
+            ->assertSee('px-3 py-1.5 text-xs font-semibold', false)
+            ->assertDontSee('px-4 py-2', false);
+
+        $this->blade('<x-btn variant="primary" size="md">X</x-btn>')
+            ->assertSee('bg-indigo-600', false)
+            ->assertSee('gap-2 px-4 py-2 text-sm font-medium', false)
+            ->assertDontSee('py-1.5', false);
+
+        $this->blade('<x-btn variant="inverse" size="huge">X</x-btn>')
+            ->assertSee('bg-gray-900 dark:bg-gray-700', false)
+            ->assertSee('px-3 py-1.5 text-xs font-semibold', false);
+    }
+
     public function test_form_card_spoofs_the_method_only_when_not_post(): void
     {
         $put = $this->blade('<x-form-card action="/a" method="PUT" submit="Save" cancel="/back">fields</x-form-card>');
