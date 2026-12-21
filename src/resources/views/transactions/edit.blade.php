@@ -100,6 +100,8 @@
                         </label>
                     </div>
 
+                    @include('transactions._envelope-funding')
+
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <x-input-label for="currency" value="Currency" />

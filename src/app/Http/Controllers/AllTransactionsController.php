@@ -16,7 +16,7 @@ class AllTransactionsController extends Controller
         $portfolioIds = $request->user()->portfolios()->pluck('id');
 
         $query = Transaction::whereIn('portfolio_id', $portfolioIds)
-            ->with(['asset', 'portfolio', 'linkedFrom.portfolio', 'linkedTo.portfolio']);
+            ->with(['asset', 'portfolio', 'envelope:id,name', 'linkedFrom.portfolio', 'linkedTo.portfolio']);
 
         $this->applyTransactionFilters($query, $request);
 

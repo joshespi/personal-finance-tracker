@@ -48,6 +48,18 @@ class Transaction extends Model
         ];
     }
 
+    /**
+     * Rules for the optional "paid from an envelope" fields on the transaction form. The
+     * account is where the funding withdrawal is recorded; both must belong to the user.
+     */
+    public static function envelopeFundingRules(int $userId): array
+    {
+        return [
+            'envelope_id'     => ['nullable', 'integer', Envelope::ownershipRule($userId)],
+            'cash_account_id' => ['required_with:envelope_id', 'nullable', 'integer', CashAccount::ownershipRule($userId)],
+        ];
+    }
+
     public function portfolio(): BelongsTo
     {
         return $this->belongsTo(Portfolio::class);
@@ -57,6 +69,12 @@ class Transaction extends Model
     public function envelope(): BelongsTo
     {
         return $this->belongsTo(Envelope::class);
+    }
+
+    /** The envelope-tagged cash withdrawal that paid for this buy, if any. */
+    public function fundingWithdrawal(): HasOne
+    {
+        return $this->hasOne(CashTransaction::class, 'investment_transaction_id');
     }
 
     public function asset(): BelongsTo

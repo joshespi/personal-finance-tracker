@@ -108,6 +108,9 @@
                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {{ $t->type->badgeClasses() }}">
                                     {{ $t->type->label() }}
                                 </span>
+                                @if ($t->envelope)
+                                    <span class="block mt-0.5 whitespace-nowrap text-xs text-gray-400 dark:text-gray-500">from {{ $t->envelope->name }}</span>
+                                @endif
                                 @if ($t->type === \App\Enums\TransactionType::TransferIn && $t->linkedFrom)
                                     <span class="block text-xs text-gray-400 dark:text-gray-500 mt-0.5">
                                         ← {{ $t->linkedFrom->portfolio->name }}
