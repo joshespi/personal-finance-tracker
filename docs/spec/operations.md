@@ -22,7 +22,7 @@ Authenticated requests can also create due entries. They do not send the schedul
 
 The [workflow](../../.github/workflows/ci.yml) checks pull requests, pushes to main and pushes of tags matching `v*`. Hosted jobs run Pint, Composer audit, Vitest, an asset build and SQLite PHPUnit, and Bats. A Docker image build runs only when `docker/`, `docker-compose.yml` or the workflow changed; it checks the image without publishing it. Tag runs skip the checks and the build. Instead they deploy only if a completed push run on main passed the checks for the same commit, with the Docker change check passed and the image build passed or skipped. A tag pushed before main's run finishes fails; re-run it once main passes.
 
-Pull requests cannot select a deploy through this gate. A main push qualifies when the commit's associated pull requests include the `deploy` label. The lookup checks labels, without separately checking merge state. The selected ref is the commit SHA. A tag qualifies only if its commit is an ancestor of main, including main itself. The selected ref is the tag name. These rules do not prescribe when maintainers should label or tag.
+Pull requests and plain pushes to main never select a deploy through this gate. A tag qualifies only if its commit is an ancestor of main, including main itself. The selected ref is the tag name. These rules do not prescribe when maintainers should label or tag.
 
 After successful checks and a positive gate, the production job uses the self-hosted homelab runner and sends `finance <ref>` over SSH. Deploy jobs share a concurrency group. The remote wrapper and runner configuration live outside this repository.
 

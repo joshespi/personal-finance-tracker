@@ -27,7 +27,7 @@ docker compose exec app composer install           # manual dep restore (rarely 
 
 The `app` entrypoint runs `composer install`, `migrate --force`, and `optimize` on every start. It installs **with** dev dependencies unless `APP_ENV=production` (which uses `--no-dev`), so local restarts keep PHPUnit/Pint and tests run without a manual reinstall. Editing `docker/php/entrypoint.sh` requires an image rebuild (`docker compose build app`) to take effect.
 
-**CI & deploy:** `.github/workflows/ci.yml` runs the checks (Pint, `composer audit`, asset build, vitest, PHPUnit, Bats for `scripts/deploy.sh`, and a Docker image build when Docker files change) and deploys only for a `v*` tag on main or a merged PR labelled `deploy`, via the self-hosted runner and `scripts/deploy.sh`. Job triggers, the deploy gate, exit codes and rollback are described in [Operations](docs/spec/operations.md); keep that file current when changing either script.
+**CI & deploy:** `.github/workflows/ci.yml` runs the checks (Pint, `composer audit`, asset build, vitest, PHPUnit, Bats for `scripts/deploy.sh`, and a Docker image build when Docker files change) and deploys only for a `v*` tag on main, via the self-hosted runner and `scripts/deploy.sh`. Job triggers, the deploy gate, exit codes and rollback are described in [Operations](docs/spec/operations.md); keep that file current when changing either script.
 
 ## Tests
 

@@ -2,9 +2,8 @@ name: CI
 
 # Checks run on every PR and push to main. A v* tag push skips them and
 # instead requires main's earlier run for the same commit to have passed. A
-# deploy happens only when the checks pass AND one of these is true:
-#   - a v* tag was pushed (and that tag's commit is on main), or
-#   - a push to main came from a merged PR that carried the "deploy" label.
+# deploy happens only when a v* tag is pushed (and that tag's commit is on main
+# and passed the checks). Pushes to main never deploy.
 #
 # Checks run on GitHub's runners. Only the deploy job targets the self-hosted
 # runner, and all it does is one SSH call to the server's restricted deploy-app
@@ -255,15 +254,7 @@ jobs:
             exit 0
           fi
 
-          labeled=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
-            --jq '[.[].labels[].name] | index("deploy") != null')
-          if [[ "$labeled" == true ]]; then
-            echo "Merged PR had the deploy label; deploying $GITHUB_SHA"
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-            echo "ref=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-          else
-            echo "No v* tag and no deploy label; skipping deploy."
-          fi
+          echo "Not a v* tag push; skipping deploy."
 
   deploy:
     name: Deploy to core-services
