@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+For current behavior, see [Investing](docs/spec/investing.md), [Budgeting](docs/spec/budgeting.md), [Platform](docs/spec/platform.md) and [Operations](docs/spec/operations.md).
+
 ## What this is
 
 Self-hosted personal finance app ("Personal Finance Tracker", repo formerly `portfolio-tracker`) covering two domains in one Laravel app:
@@ -25,13 +27,14 @@ docker compose exec app composer install           # manual dep restore (rarely 
 
 The `app` entrypoint runs `composer install`, `migrate --force`, and `optimize` on every start. It installs **with** dev dependencies unless `APP_ENV=production` (which uses `--no-dev`), so local restarts keep PHPUnit/Pint and tests run without a manual reinstall. Editing `docker/php/entrypoint.sh` requires an image rebuild (`docker compose build app`) to take effect.
 
-**CI & deploy:** `.github/workflows/ci.yml` runs Pint, `composer audit`, the asset build, vitest, PHPUnit and a Docker image build on every PR and push. It deploys only for a `v*` tag on main or a merged PR labelled `deploy`, via the self-hosted runner, which SSHes to the server's `deploy-app` and runs `DEPLOY_REF=<ref> scripts/deploy.sh`. `deploy.sh` takes a lock, refuses (exit code 3, which CI treats as "nothing to roll back") over hand-edited tracked files or a missing `APP_URL`, dumps the db before migrating, and ends with a `/up` health check through nginx.
+**CI & deploy:** `.github/workflows/ci.yml` runs the checks (Pint, `composer audit`, asset build, vitest, PHPUnit, Bats for `scripts/deploy.sh`, and a Docker image build when Docker files change) and deploys only for a `v*` tag on main or a merged PR labelled `deploy`, via the self-hosted runner and `scripts/deploy.sh`. Job triggers, the deploy gate, exit codes and rollback are described in [Operations](docs/spec/operations.md); keep that file current when changing either script.
 
 ## Tests
 
 ```bash
-docker compose exec app php vendor/bin/phpunit                       # full suite (~640 tests, SQLite :memory:)
+docker compose exec app php vendor/bin/phpunit                       # full suite (~820 tests, SQLite :memory:)
 docker compose exec app php vendor/bin/phpunit --filter EnvelopeTest  # single test class/method
+bats tests/scripts                                                     # deploy.sh tests, from the repo root on Linux/WSL (not in the container)
 ```
 
 `phpunit.xml` forces `sqlite`/`:memory:`, `array` cache/mail, `sync` queue via `tests/bootstrap.php` (which also deletes any cached `bootstrap/cache/config.php`, since a cached config bakes in the container's real `DB_CONNECTION` and would otherwise mask the override). Prefer `vendor/bin/phpunit` directly over `php artisan test` — the latter boots the framework against the live config before handing off to PHPUnit, and has been observed to run against the real MariaDB dev database instead of sqlite (harmless — `RefreshDatabase` still rolls back per test — but produces spurious failures from pre-existing data). Tests live in `tests/Feature` (one file per domain feature — mostly HTTP-level) and `tests/Unit` (model/enum logic). The CLI image sets `memory_limit = 512M` via `docker/php/zz-app.ini`; the full run OOMs at PHP's 128M default (the CSV import tests are the heavy ones). Lint/format with `docker compose exec app ./vendor/bin/pint`.

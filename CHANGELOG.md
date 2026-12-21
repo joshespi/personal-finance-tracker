@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.16.0] - 2026-12-16
+
+### Added
+
+- **Behavior reference docs.** `docs/spec/` describes current behavior and limits for Investing, Budgeting, Platform and Operations (including a runner hardening checklist). README and CLAUDE.md link to them.
+- **Tests for `scripts/deploy.sh`.** Bats tests in `tests/scripts` run against a throwaway git fixture; run them with `bats tests/scripts` on Linux or WSL. CI runs them too.
+- **Pay a Buy from an envelope on the transaction forms.** The Add and Edit transaction forms (Invest > Transactions) take an envelope and a "Paid from account" for Buy transactions when Cash is on, recording a matching withdrawal charged to the envelope. Transaction lists show "from {Envelope}" next to the Buy badge.
+
+### Changed
+
+- **Faster CI.** The single test job is split into parallel `lint`, `js`, `phpunit` and `bats` jobs behind a `test` job that keeps the old required check name. The Docker image build uses buildx with the GitHub Actions layer cache, and runs only when `docker/`, `docker-compose.yml` or the workflow changed. `v*` tag pushes skip the suites and deploy only if main's run already passed for that commit.
+- Editing an envelope-funded buy now keeps its linked withdrawal's amount and date in sync, also with Cash off; before, the withdrawal went stale. A withdrawal whose envelope was deleted is kept when the buy is edited.
+- The donate page's Bitcoin and Venmo cards share a new `donate-method` component, and their actions use `<x-btn>`, which gains a `size` prop (`sm`, `md`) and a dark `inverse` variant for the "Pay on Venmo" and GitHub Sponsors links.
+
 ## [1.15.0] - 2026-12-13
 
 ### Added

@@ -7,6 +7,10 @@ Self-hosted Laravel app covering both halves of personal finance:
 - **Investing** — portfolios, transactions, market-priced assets (Finnhub/CoinGecko), manual assets (incl. proxy-ticker auto-pricing), tax summary, realized gains, dashboards
 - **Budgeting** — envelopes (monthly target + savings goals), cash accounts, income entries, "ready to assign", scheduled/recurring transactions, cashflow report, spending trends, emergency-fund calculator, 60/30/20 budget-rule calculator with dashboard drift banner, FIRE/net-worth forecast
 
+## Behavior reference
+
+See [Investing](docs/spec/investing.md), [Budgeting](docs/spec/budgeting.md), [Platform](docs/spec/platform.md) and [Operations](docs/spec/operations.md) for current behavior and limits.
+
 ## Stack
 
 - PHP 8.5 / Laravel (FPM)
