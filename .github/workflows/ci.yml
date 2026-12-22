@@ -247,7 +247,7 @@ jobs:
               fi
             done
             if [[ "$tested" != true ]]; then
-              echo "::error::No passing CI run on main for $GITHUB_SHA. Wait for main's run to pass, then re-run this job."
+              echo "::error::No passing CI run on main for $GITHUB_SHA. If main's run for this commit is still going, wait for it to pass and re-run this job. If the commit came from a PR branch, move the tag to the merge commit on main."
               exit 1
             fi
 

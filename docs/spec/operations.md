@@ -20,7 +20,7 @@ Authenticated requests can also create due entries. They do not send the schedul
 
 ## Checks and release selection
 
-The [workflow](../../.github/workflows/ci.yml) checks pull requests, pushes to main and pushes of tags matching `v*`. Hosted jobs run Pint, Composer audit, Vitest, an asset build and SQLite PHPUnit, and Bats. A Docker image build runs only when `docker/`, `docker-compose.yml` or the workflow changed; it checks the image without publishing it. Tag runs skip the checks and the build. Instead they deploy only if a completed push run on main passed the checks for the same commit, with the Docker change check passed and the image build passed or skipped. A tag pushed before main's run finishes fails; re-run it once main passes.
+The [workflow](../../.github/workflows/ci.yml) checks pull requests, pushes to main and pushes of tags matching `v*`. Hosted jobs run Pint, Composer audit, Vitest, an asset build and SQLite PHPUnit, and Bats. A Docker image build runs only when `docker/`, `docker-compose.yml` or the workflow changed; it checks the image without publishing it. Tag runs skip the checks and the build. Instead they deploy only if a completed push run on main passed the checks for the same commit, with the Docker change check passed and the image build passed or skipped. A tag pushed before main's run finishes fails; re-run it once main passes. A tag on a PR branch commit also fails, because main's run covers only the merge commit; move the tag there.
 
 Pull requests and plain pushes to main never select a deploy through this gate. A tag qualifies only if its commit is an ancestor of main, including main itself. The selected ref is the tag name. These rules do not prescribe when maintainers should label or tag.
 
