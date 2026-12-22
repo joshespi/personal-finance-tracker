@@ -249,6 +249,7 @@
                     'amount'      => (float) $t->amount,
                     'source'      => null,
                     'delete_url'  => route('envelopes.transactions.destroy', $t),
+                    'confirm'     => 'Delete this transaction?',
                 ])->concat($envelope->spendTransactions->map(fn ($t) => [
                     'date'        => $t->occurred_at,
                     'type'        => 'spend',
@@ -256,6 +257,7 @@
                     'amount'      => (float) $t->amount,
                     'source'      => $t->cashAccount?->name,
                     'delete_url'  => route('cash-accounts.transactions.destroy', $t),
+                    'confirm'     => $t->deleteConfirmMessage(),
                 ]))->sortByDesc(fn ($r) => $r['date']->timestamp)->values();
             @endphp
             <div class="card">
@@ -294,7 +296,7 @@
                                         <td class="px-6 py-3 text-gray-400 dark:text-gray-500 text-xs">{{ $row['source'] ?? '—' }}</td>
                                         <x-flow-cells :inflow="$row['type'] === 'fund'" :amount="$demo->amt((float) $row['amount'])" />
                                         <td class="px-6 py-3 text-right">
-                                            <x-delete-form :action="$row['delete_url']" confirm="Delete this transaction?" class="inline" />
+                                            <x-delete-form :action="$row['delete_url']" :confirm="$row['confirm']" class="inline" />
                                         </td>
                                     </tr>
                                 @endforeach

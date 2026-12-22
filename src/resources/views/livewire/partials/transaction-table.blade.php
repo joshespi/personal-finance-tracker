@@ -71,6 +71,9 @@
             {{ $filter || $accountFilter || $statusFilter ? $emptyFilteredText : $emptyText }}
         </div>
     @else
+        @php
+            $canInvest = auth()->user()->hasFeature(\App\Enums\Feature::Investing);
+        @endphp
         <div class="overflow-x-auto transition-opacity" wire:loading.class="opacity-60" wire:target="filter,accountFilter,statusFilter">
             <table class="min-w-full divide-y divide-gray-100 dark:divide-gray-700 text-sm">
                 <thead class="bg-gray-50 dark:bg-gray-700">
@@ -185,9 +188,12 @@
                                 </tr>
                             @endif
                         @else
+                            @php
+                                $isFunding = $t->isInvestmentFunding();
+                            @endphp
                             <tr wire:key="txn-{{ $t->id }}"
-                                class="hover:bg-gray-50 dark:hover:bg-gray-700/50 cursor-pointer group"
-                                wire:click="startEdit({{ $t->id }})">
+                                class="hover:bg-gray-50 dark:hover:bg-gray-700/50 group {{ $isFunding ? '' : 'cursor-pointer' }}"
+                                @if (! $isFunding) wire:click="startEdit({{ $t->id }})" @endif>
                                 @if ($showAccountColumn)
                                     <td class="px-4 py-3 text-gray-700 dark:text-gray-300 whitespace-nowrap">
                                         @if ($t->cashAccount)
@@ -204,7 +210,17 @@
                                 <td class="px-4 py-3">
                                     <x-cleared-pill :cleared="$t->cleared" wire:click.stop="toggleCleared({{ $t->id }})" />
                                 </td>
-                                <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{{ $t->description ?? '—' }}</td>
+                                <td class="px-4 py-3 text-gray-500 dark:text-gray-400">
+                                    {{ $t->description ?? '—' }}
+                                    @if ($isFunding)
+                                        @if ($canInvest)
+                                            <a href="{{ route('transactions.edit', $t->investment_transaction_id) }}"
+                                               class="block text-xs text-indigo-600 dark:text-indigo-400 hover:underline">Edit the investment instead</a>
+                                        @else
+                                            <span class="block text-xs">Turn on Investing to edit this</span>
+                                        @endif
+                                    @endif
+                                </td>
                                 <td class="px-4 py-3 text-gray-500 dark:text-gray-400">
                                     @if ($t->envelope)
                                         <a href="{{ route('envelopes.show', $t->envelope) }}"
@@ -222,7 +238,7 @@
                                 <x-flow-cells :inflow="$t->type === 'deposit'" :amount="$demo->amt((float) $t->amount)" cell-class="px-4 py-3" />
                                 <td class="px-4 py-3 text-right">
                                     <button wire:click.stop="deleteTransaction({{ $t->id }})"
-                                            wire:confirm="Delete this transaction?"
+                                            wire:confirm="{{ $t->deleteConfirmMessage() }}"
                                             class="text-gray-400 dark:text-gray-500 hover:text-red-600 dark:hover:text-red-400 hover:underline text-xs transition-colors">
                                         Delete
                                     </button>
