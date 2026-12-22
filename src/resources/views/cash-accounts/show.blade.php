@@ -20,7 +20,7 @@
                 <x-btn variant="secondary" href="{{ route('cash-accounts.edit', $account) }}">
                     Edit
                 </x-btn>
-                <x-delete-form :action="route('cash-accounts.destroy', $account)" confirm="Delete this account and all its transactions?" variant="button" />
+                <x-delete-form :action="route('cash-accounts.destroy', $account)" :confirm="$account->deleteConfirmMessage()" variant="button" />
             </div>
         </div>
     </x-slot>

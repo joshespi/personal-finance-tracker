@@ -63,7 +63,7 @@
                                         <x-btn variant="secondary" href="{{ route('cash-accounts.edit', $a) }}">
                                             Edit
                                         </x-btn>
-                                        <x-delete-form :action="route('cash-accounts.destroy', $a)" confirm="Delete this account and all its transactions?" variant="button" class="inline" />
+                                        <x-delete-form :action="route('cash-accounts.destroy', $a)" :confirm="$a->deleteConfirmMessage()" variant="button" class="inline" />
                                     </div>
                                 </div>
                             </div>

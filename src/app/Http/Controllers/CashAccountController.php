@@ -25,6 +25,7 @@ class CashAccountController extends Controller
         $accounts = $request->user()
             ->cashAccounts()
             ->withCurrentBalance()
+            ->withExists(CashAccount::fundsInvestmentsExists())
             ->orderBy('name')
             ->get()
             ->each(fn ($a) => $a->current_balance = $a->currentBalanceFromSums());
@@ -64,6 +65,8 @@ class CashAccountController extends Controller
     {
         $this->authorize('view', $cashAccount);
 
+        $cashAccount->loadExists(CashAccount::fundsInvestmentsExists());
+
         $balances                     = $cashAccount->balances();
         $cashAccount->current_balance = $balances['working'];
         $cashAccount->cleared_balance = $balances['cleared'];
@@ -99,7 +102,7 @@ class CashAccountController extends Controller
     {
         $this->authorize('delete', $cashAccount);
 
-        $cashAccount->delete();
+        $cashAccount->deleteKeepingInvestments();
 
         return redirect()->route('cash-accounts.index')->with('success', 'Account deleted.');
     }

@@ -39,7 +39,7 @@
                             <x-btn variant="secondary" href="{{ route('portfolios.edit', $portfolio) }}">
                                 Edit
                             </x-btn>
-                            <x-delete-form :action="route('portfolios.destroy', $portfolio)" confirm="Delete portfolio and all its data?" variant="button" />
+                            <x-delete-form :action="route('portfolios.destroy', $portfolio)" :confirm="$portfolio->has_funded_buys ? 'Delete portfolio and all its data? Cash withdrawals that paid for its investments stay in your ledger as spending.' : 'Delete portfolio and all its data?'" variant="button" />
                         </div>
                     </div>
                 </div>

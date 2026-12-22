@@ -20,6 +20,7 @@ class PortfolioController extends Controller
         $all = $request->user()
             ->portfolios()
             ->withCount(['transactions', 'manualAssets'])
+            ->withExists(['transactions as has_funded_buys' => fn ($q) => $q->has('fundingWithdrawal')])
             ->orderBy('name')
             ->get();
 
@@ -106,6 +107,8 @@ class PortfolioController extends Controller
 
         ActivityLog::record('portfolio.deleted', null, ['name' => $portfolio->name]);
 
+        // Withdrawals that paid for its buys stay on purpose: the money was spent, so cash and
+        // envelope balances must not move. The foreign key only clears their link to the buy.
         $portfolio->delete();
 
         return redirect()->route('portfolios.index')->with('success', 'Portfolio deleted.');

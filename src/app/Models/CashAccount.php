@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class CashAccount extends Model
 {
@@ -145,6 +146,37 @@ class CashAccount extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(CashTransaction::class);
+    }
+
+    /**
+     * withExists()/loadExists() argument that sets `funds_investments`, which
+     * deleteConfirmMessage() reads.
+     */
+    public static function fundsInvestmentsExists(): array
+    {
+        return ['transactions as funds_investments' => fn ($q) => $q->investmentFunding()];
+    }
+
+    /** Delete prompt for this account. Needs fundsInvestmentsExists() loaded to mention investments. */
+    public function deleteConfirmMessage(): string
+    {
+        return 'Delete this account and all its transactions?'
+            .($this->funds_investments ? ' Investments it paid for stay in your portfolios but no longer show an envelope.' : '');
+    }
+
+    /**
+     * Delete the account and its ledger, keeping the buys it paid for. The database cascade that
+     * removes the withdrawals fires no model events, so the buys' envelope tags are cleared here:
+     * nothing is charged to those envelopes any more.
+     */
+    public function deleteKeepingInvestments(): void
+    {
+        DB::transaction(function () {
+            Transaction::whereIn('id', $this->transactions()->investmentFunding()->select('investment_transaction_id'))
+                ->update(['envelope_id' => null]);
+
+            $this->delete();
+        });
     }
 
     public function scheduledTransactions(): HasMany
