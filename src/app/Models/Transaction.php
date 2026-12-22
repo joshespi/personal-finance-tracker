@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class Transaction extends Model
@@ -91,6 +92,27 @@ class Transaction extends Model
         static::deleting(function (self $t) {
             CashTransaction::where('investment_transaction_id', $t->id)->delete();
         });
+    }
+
+    /**
+     * Drop this buy's envelope tag and its funding withdrawal while keeping the buy itself.
+     *
+     * A plain delete of the withdrawal would cascade back and remove the buy. Clearing the link
+     * in memory first turns off only that cascade; every other CashTransaction delete listener
+     * still fires. One-way: the withdrawal is gone, and re-tagging the buy creates a new one.
+     */
+    public function detachFunding(): void
+    {
+        DB::transaction(function () {
+            $this->update(['envelope_id' => null]);
+
+            $this->fundingWithdrawal()->get()->each(function (CashTransaction $withdrawal) {
+                $withdrawal->investment_transaction_id = null;
+                $withdrawal->delete();
+            });
+        });
+
+        $this->unsetRelation('envelope')->unsetRelation('fundingWithdrawal');
     }
 
     /** The transfer_out that originated this transfer_in (BelongsTo via linked_transfer_id) */

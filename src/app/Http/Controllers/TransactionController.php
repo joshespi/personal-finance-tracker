@@ -7,8 +7,6 @@ use App\Enums\AssetType;
 use App\Enums\Feature;
 use App\Enums\TransactionType;
 use App\Models\ActivityLog;
-use App\Models\CashAccount;
-use App\Models\Envelope;
 use App\Models\Portfolio;
 use App\Models\Transaction;
 use App\Models\User;
@@ -17,7 +15,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -32,6 +29,7 @@ class TransactionController extends Controller
         $query = $portfolio->transactions()->with([
             'asset',
             'envelope:id,name',
+            'fundingWithdrawal:id,investment_transaction_id',
             'linkedFrom.portfolio',
             'linkedTo.portfolio',
         ]);
@@ -75,13 +73,7 @@ class TransactionController extends Controller
             'notes'         => ['nullable', 'string', 'max:1000'],
         ]);
 
-        [$envelope, $account] = $this->resolveEnvelopeFunding($user, $validated);
-
-        // record() reads only the keys it knows, so the envelope fields can stay in $validated.
-        $buy = $envelope && $validated['type'] === TransactionType::Buy->value
-            ? $buys->recordEnvelopeInvestment($portfolio, $account, $envelope, $validated)
-            : $buys->record($portfolio, $validated);
-
+        $buy    = $buys->recordWithFunding($portfolio, $validated, $user);
         $symbol = $buy->asset->symbol;
 
         return redirect()
@@ -151,44 +143,17 @@ class TransactionController extends Controller
             $feeInAsset && $type === TransactionType::TransferOut
         );
 
-        // Funding to sync after the update, or null to leave any existing link untouched.
-        // Read before the update so envelope_id and the withdrawal reflect the stored state.
-        $transaction->loadMissing('envelope', 'fundingWithdrawal.cashAccount');
-        $withdrawal = $transaction->fundingWithdrawal;
-
-        if ($request->user()->hasFeature(Feature::Cash)) {
-            $funding = $this->resolveEnvelopeFunding($request->user(), $validated);
-
-            // Envelope deleted (tag nulled) but its withdrawal is still real spending: the form
-            // shows "None" for it, so "None" here means "not chosen", not "remove the spend".
-            if ($funding[0] === null && $transaction->envelope_id === null && $withdrawal) {
-                $funding = null;
-            }
-        } else {
-            // With Cash off the fields aren't on the form: keep the link as it is, but while it's
-            // still a Buy resync its withdrawal so the amount and date follow the edit.
-            $funding = $type === TransactionType::Buy && $transaction->envelope && $withdrawal?->cashAccount
-                ? [$transaction->envelope, $withdrawal->cashAccount]
-                : null;
-        }
-
-        DB::transaction(function () use ($transaction, $validated, $quantity, $fees, $feeInAsset, $buys, $funding) {
-            $transaction->update([
-                'portfolio_id'   => $validated['portfolio_id'],
-                'type'           => $validated['type'],
-                'quantity'       => $quantity,
-                'price_per_unit' => $validated['price_per_unit'],
-                'fees'           => $fees,
-                'fee_in_asset'   => $feeInAsset,
-                'currency'       => $validated['currency'],
-                'transacted_at'  => $validated['transacted_at'],
-                'notes'          => $validated['notes'] ?? null,
-            ]);
-
-            if ($funding !== null) {
-                $buys->syncEnvelopeFunding($transaction, ...$funding);
-            }
-        });
+        $buys->updateWithFunding($transaction, [
+            'portfolio_id'   => $validated['portfolio_id'],
+            'type'           => $validated['type'],
+            'quantity'       => $quantity,
+            'price_per_unit' => $validated['price_per_unit'],
+            'fees'           => $fees,
+            'fee_in_asset'   => $feeInAsset,
+            'currency'       => $validated['currency'],
+            'transacted_at'  => $validated['transacted_at'],
+            'notes'          => $validated['notes'] ?? null,
+        ], $validated, $request->user());
 
         return redirect()
             ->route('portfolios.transactions.index', $validated['portfolio_id'])
@@ -226,24 +191,6 @@ class TransactionController extends Controller
         return [
             'envelopes'    => $user->envelopes()->ordered()->get(['id', 'name', 'cash_account_id']),
             'cashAccounts' => $user->cashAccounts()->orderBy('name')->get(['id', 'name']),
-        ];
-    }
-
-    /**
-     * The validated envelope and account (ownership already checked by the rules), or
-     * [null, null] when no envelope was chosen or the Cash module is off.
-     *
-     * @return array{0: ?Envelope, 1: ?CashAccount}
-     */
-    private function resolveEnvelopeFunding(User $user, array $validated): array
-    {
-        if (empty($validated['envelope_id']) || ! $user->hasFeature(Feature::Cash)) {
-            return [null, null];
-        }
-
-        return [
-            $user->envelopes()->findOrFail($validated['envelope_id']),
-            $user->cashAccounts()->findOrFail($validated['cash_account_id']),
         ];
     }
 }

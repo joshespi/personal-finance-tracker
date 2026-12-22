@@ -131,7 +131,9 @@
                             <td class="px-4 py-3 text-right whitespace-nowrap">
                                 <a href="{{ route('transactions.edit', $t) }}"
                                    class="text-indigo-600 dark:text-indigo-400 hover:underline text-xs me-3">Edit</a>
-                                <x-delete-form :action="route('transactions.destroy', $t)" confirm="Delete this transaction?" class="inline" />
+                                <x-delete-form :action="route('transactions.destroy', $t)"
+                                               :confirm="$t->fundingWithdrawal ? 'Delete this investment? The cash withdrawal that paid for it will be deleted too.' : 'Delete this transaction?'"
+                                               class="inline" />
                             </td>
                         </tr>
                     @endforeach

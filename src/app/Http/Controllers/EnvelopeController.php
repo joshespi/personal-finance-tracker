@@ -9,6 +9,7 @@ use App\Models\Envelope;
 use App\Models\EnvelopeTransaction;
 use App\Models\Liability;
 use App\Models\ScheduledTransaction;
+use App\Models\Transaction;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -196,12 +197,13 @@ class EnvelopeController extends Controller
     /**
      * Repoint everything hanging off $from at $into, ahead of deleting $from. Without this the
      * delete's foreign keys drop the assigned ('fund') rows and null the envelope on spending,
-     * schedules and liability auto-pay — moving them instead carries the balance and history over.
+     * funded buys, schedules and liability auto-pay — moving them instead carries the balance and history over.
      */
     private function rollInto(Envelope $from, Envelope $into): void
     {
         EnvelopeTransaction::where('envelope_id', $from->id)->update(['envelope_id' => $into->id]);
         CashTransaction::where('envelope_id', $from->id)->update(['envelope_id' => $into->id]);
+        Transaction::where('envelope_id', $from->id)->update(['envelope_id' => $into->id]);
         ScheduledTransaction::where('envelope_id', $from->id)->update(['envelope_id' => $into->id]);
         Liability::where('payment_envelope_id', $from->id)->update(['payment_envelope_id' => $into->id]);
     }
