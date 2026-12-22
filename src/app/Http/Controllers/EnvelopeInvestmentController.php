@@ -6,6 +6,7 @@ use App\Models\CashAccount;
 use App\Models\Envelope;
 use App\Models\Transaction;
 use App\Services\PortfolioBuyService;
+use App\Support\EnvelopeFunding;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -40,7 +41,7 @@ class EnvelopeInvestmentController extends Controller
         }
 
         $cashAccount = $request->user()->cashAccounts()->findOrFail($validated['cash_account_id']);
-        $buy         = $buys->recordEnvelopeInvestment($portfolio, $cashAccount, $envelope, $validated);
+        $buy         = $buys->recordEnvelopeInvestment($portfolio, new EnvelopeFunding($envelope, $cashAccount), $validated);
         $symbol      = $buy->asset->symbol;
 
         return redirect()->route('envelopes.show', $envelope)

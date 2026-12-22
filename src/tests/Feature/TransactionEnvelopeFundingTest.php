@@ -11,6 +11,8 @@ use App\Models\Portfolio;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\PortfolioBuyService;
+use App\Support\EnvelopeFunding;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class TransactionEnvelopeFundingTest extends TestCase
@@ -69,7 +71,7 @@ class TransactionEnvelopeFundingTest extends TestCase
     private function taggedBuy(): Transaction
     {
         return app(PortfolioBuyService::class)->recordEnvelopeInvestment(
-            $this->portfolio, $this->account, $this->envelope, $this->storePayload()
+            $this->portfolio, new EnvelopeFunding($this->envelope, $this->account), $this->storePayload()
         );
     }
 
@@ -149,6 +151,22 @@ class TransactionEnvelopeFundingTest extends TestCase
         $this->assertNull($buy->fresh()->envelope_id);
         $this->assertSame(0, CashTransaction::where('type', 'withdrawal')->count());
         $this->assertEqualsWithDelta(500.0, $this->envelope->fresh()->balance(), 0.001);
+    }
+
+    public function test_detaching_funding_keeps_the_buy_and_still_fires_withdrawal_delete_events(): void
+    {
+        $buy     = $this->taggedBuy();
+        $deleted = 0;
+        CashTransaction::deleted(function () use (&$deleted) {
+            $deleted++;
+        });
+
+        $buy->detachFunding();
+
+        $this->assertModelExists($buy);
+        $this->assertNull($buy->fresh()->envelope_id);
+        $this->assertSame(0, CashTransaction::where('type', 'withdrawal')->count());
+        $this->assertSame(1, $deleted);
     }
 
     public function test_changing_a_tagged_buy_to_a_sell_removes_the_withdrawal(): void
@@ -240,7 +258,7 @@ class TransactionEnvelopeFundingTest extends TestCase
         $this->assertEqualsWithDelta(501.0, (float) $withdrawal->amount, 0.001);
     }
 
-    public function test_update_with_cash_off_leaves_link_alone_when_type_changes_from_buy(): void
+    public function test_update_with_cash_off_releases_the_withdrawal_when_type_changes_from_buy(): void
     {
         $buy = $this->taggedBuy();
         $this->user->update(['features' => ['cash' => false]]);
@@ -249,8 +267,10 @@ class TransactionEnvelopeFundingTest extends TestCase
             ->put(route('transactions.update', $buy), $this->updatePayload($buy, ['type' => 'sell', 'quantity' => 5]))
             ->assertRedirect();
 
-        $this->assertSame($this->envelope->id, $buy->fresh()->envelope_id);
-        $withdrawal = CashTransaction::where('investment_transaction_id', $buy->id)->sole();
+        $this->assertNull($buy->fresh()->envelope_id);
+        $withdrawal = CashTransaction::where('type', 'withdrawal')->sole();
+        $this->assertFalse($withdrawal->isInvestmentFunding());
+        $this->assertSame($this->envelope->id, $withdrawal->envelope_id);
         $this->assertEqualsWithDelta(201.0, (float) $withdrawal->amount, 0.001);
     }
 
@@ -276,6 +296,71 @@ class TransactionEnvelopeFundingTest extends TestCase
         $this->assertSame(1, CashTransaction::where('investment_transaction_id', $buy->id)->count());
     }
 
+    public function test_changing_an_orphaned_buy_to_a_sell_without_an_envelope_releases_the_withdrawal(): void
+    {
+        $buy = $this->orphanedBuy();
+
+        $this->actingAs($this->user)
+            ->put(route('transactions.update', $buy), $this->updatePayload($buy, ['type' => 'sell']))
+            ->assertRedirect();
+
+        $this->assertSame('sell', $buy->fresh()->type->value);
+        $withdrawal = CashTransaction::where('type', 'withdrawal')->sole();
+        $this->assertFalse($withdrawal->isInvestmentFunding());
+        $this->assertEqualsWithDelta(201.0, (float) $withdrawal->amount, 0.001);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_editing_an_orphaned_buy_resyncs_its_withdrawal(bool $cashOn): void
+    {
+        $buy = $this->orphanedBuy();
+        $this->user->update(['features' => ['cash' => $cashOn]]);
+
+        $this->actingAs($this->user)
+            ->put(route('transactions.update', $buy), $this->updatePayload($buy, [
+                'quantity'      => 5,
+                'transacted_at' => '2026-11-15',
+            ]))
+            ->assertRedirect();
+
+        $withdrawal = CashTransaction::where('investment_transaction_id', $buy->id)->sole();
+        $this->assertEqualsWithDelta(501.0, (float) $withdrawal->amount, 0.001);
+        $this->assertSame('2026-11-15', $withdrawal->occurred_at->toDateString());
+        $this->assertSame($this->account->id, $withdrawal->cash_account_id);
+        $this->assertNull($withdrawal->envelope_id);
+        $this->assertNull($buy->fresh()->envelope_id);
+    }
+
+    public function test_changing_an_orphaned_buy_to_a_sell_with_an_envelope_removes_the_withdrawal(): void
+    {
+        $buy = $this->orphanedBuy();
+
+        $this->actingAs($this->user)
+            ->put(route('transactions.update', $buy), $this->updatePayload($buy, [
+                'type'            => 'sell',
+                'envelope_id'     => $this->envelope->id,
+                'cash_account_id' => $this->account->id,
+            ]))
+            ->assertRedirect();
+
+        $this->assertNull($buy->fresh()->envelope_id);
+        $this->assertSame(0, CashTransaction::where('type', 'withdrawal')->count());
+    }
+
+    public function test_deleting_an_envelope_into_another_moves_the_buys_tag_with_its_withdrawal(): void
+    {
+        $buy    = $this->taggedBuy();
+        $target = Envelope::factory()->for($this->user)->create();
+
+        $this->actingAs($this->user)
+            ->delete(route('envelopes.destroy', $this->envelope), ['reassign_to' => $target->id])
+            ->assertRedirect();
+
+        $this->assertSame($target->id, $buy->fresh()->envelope_id);
+        $this->assertSame($target->id, CashTransaction::where('investment_transaction_id', $buy->id)->sole()->envelope_id);
+    }
+
     public function test_choosing_an_envelope_for_an_orphaned_buy_relinks_the_withdrawal(): void
     {
         $buy = $this->orphanedBuy();
@@ -290,6 +375,64 @@ class TransactionEnvelopeFundingTest extends TestCase
         $this->assertSame($this->envelope->id, $buy->fresh()->envelope_id);
         $withdrawal = CashTransaction::where('investment_transaction_id', $buy->id)->sole();
         $this->assertSame($this->envelope->id, $withdrawal->envelope_id);
+    }
+
+    public function test_deleting_the_cash_account_keeps_the_buy_and_clears_its_envelope(): void
+    {
+        $buy = $this->taggedBuy();
+
+        // Paid from a different account, so its tag and withdrawal must survive.
+        $otherAccount = CashAccount::factory()->for($this->user)->create();
+        $otherBuy     = app(PortfolioBuyService::class)->recordEnvelopeInvestment(
+            $this->portfolio, new EnvelopeFunding($this->envelope, $otherAccount), $this->storePayload()
+        );
+
+        $this->actingAs($this->user)
+            ->delete(route('cash-accounts.destroy', $this->account))
+            ->assertRedirect(route('cash-accounts.index'));
+
+        $this->assertModelMissing($this->account);
+        $this->assertModelExists($buy);
+        $this->assertNull($buy->fresh()->envelope_id);
+        $this->assertSame($this->envelope->id, $otherBuy->fresh()->envelope_id);
+        $this->assertSame($otherBuy->id, CashTransaction::sole()->investment_transaction_id);
+        $this->assertEqualsWithDelta(299.0, $this->envelope->fresh()->balance(), 0.001);
+        $this->assertEqualsWithDelta(-201.0, $otherAccount->fresh()->balance(), 0.001);
+    }
+
+    public function test_deleting_the_portfolio_keeps_the_withdrawal_as_ordinary_spending(): void
+    {
+        $buy        = $this->taggedBuy();
+        $withdrawal = CashTransaction::where('investment_transaction_id', $buy->id)->sole();
+
+        $this->actingAs($this->user)
+            ->delete(route('portfolios.destroy', $this->portfolio))
+            ->assertRedirect(route('portfolios.index'));
+
+        $this->assertModelMissing($buy);
+        $this->assertFalse($withdrawal->fresh()->isInvestmentFunding());
+        $this->assertSame($this->envelope->id, $withdrawal->fresh()->envelope_id);
+        $this->assertEqualsWithDelta(799.0, $this->account->fresh()->balance(), 0.001);
+        $this->assertEqualsWithDelta(299.0, $this->envelope->fresh()->balance(), 0.001);
+    }
+
+    public function test_account_and_portfolio_delete_prompts_state_what_happens_to_funded_buys(): void
+    {
+        $prompts = [
+            route('cash-accounts.index')                => 'Investments it paid for stay in your portfolios but no longer show an envelope.',
+            route('cash-accounts.show', $this->account) => 'Investments it paid for stay in your portfolios but no longer show an envelope.',
+            route('portfolios.index')                   => 'Cash withdrawals that paid for its investments stay in your ledger as spending.',
+        ];
+
+        $this->untaggedBuy();
+        foreach ($prompts as $url => $prompt) {
+            $this->actingAs($this->user)->get($url)->assertOk()->assertDontSee($prompt);
+        }
+
+        $this->taggedBuy();
+        foreach ($prompts as $url => $prompt) {
+            $this->actingAs($this->user)->get($url)->assertOk()->assertSee($prompt);
+        }
     }
 
     public function test_create_and_edit_receive_envelope_options(): void
@@ -372,6 +515,22 @@ class TransactionEnvelopeFundingTest extends TestCase
             ->assertOk()
             ->assertSee('<option value="'.$this->envelope->id.'" selected>', false)
             ->assertSee('<option value="'.$this->account->id.'" selected>', false);
+    }
+
+    public function test_transaction_lists_warn_that_deleting_a_funded_buy_removes_the_withdrawal(): void
+    {
+        $warning = 'Delete this investment? The cash withdrawal that paid for it will be deleted too.';
+        $urls    = [route('portfolios.transactions.index', $this->portfolio), route('transactions.all')];
+
+        $this->untaggedBuy();
+        foreach ($urls as $url) {
+            $this->actingAs($this->user)->get($url)->assertOk()->assertDontSee($warning);
+        }
+
+        $this->taggedBuy();
+        foreach ($urls as $url) {
+            $this->actingAs($this->user)->get($url)->assertOk()->assertSee($warning);
+        }
     }
 
     public function test_index_shows_envelope_label_for_tagged_buy(): void

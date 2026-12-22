@@ -177,6 +177,10 @@ trait ManagesCashTransactionForm
     {
         $t = $this->ownedTransaction($id);
 
+        if ($t->isInvestmentFunding()) {
+            return;
+        }
+
         $this->editingId            = $id;
         $this->editType             = $t->type;
         $this->editAmount           = (string) $t->amount;
@@ -195,6 +199,13 @@ trait ManagesCashTransactionForm
     {
         $t = $this->ownedTransaction($this->editingId);
         Gate::authorize('update', $t);
+
+        // editingId is client-settable, so startEdit() refusing to open the form isn't enough.
+        if ($t->isInvestmentFunding()) {
+            $this->addError('editAmount', 'This withdrawal pays for an investment. Edit the investment instead.');
+
+            return;
+        }
 
         $data = $this->validate($this->transactionRules('edit') + $this->writeAccountRules('edit'));
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -104,6 +105,29 @@ class CashTransaction extends Model
     }
 
     /**
+     * Whether this withdrawal paid for an investment. The buy owns its figures, so the cash
+     * ledgers don't edit it (clearing and deleting it still work).
+     */
+    public function isInvestmentFunding(): bool
+    {
+        return $this->investment_transaction_id !== null;
+    }
+
+    /** Delete prompt for this row; deleting a funding withdrawal takes its buy with it. */
+    public function deleteConfirmMessage(): string
+    {
+        return $this->isInvestmentFunding()
+            ? 'Delete this withdrawal? The investment it paid for will be deleted too.'
+            : 'Delete this transaction?';
+    }
+
+    /** Withdrawals that paid for an investment; the query form of isInvestmentFunding(). */
+    public function scopeInvestmentFunding(Builder $query): Builder
+    {
+        return $query->whereNotNull('investment_transaction_id');
+    }
+
+    /**
      * An envelope investment is one event: removing the cash withdrawal removes the buy it paid
      * for (the buy's own hook handles the reverse). Query deletes skip model events, so the two
      * hooks can't recurse.
@@ -111,7 +135,7 @@ class CashTransaction extends Model
     protected static function booted(): void
     {
         static::deleting(function (self $t) {
-            if ($t->investment_transaction_id !== null) {
+            if ($t->isInvestmentFunding()) {
                 Transaction::whereKey($t->investment_transaction_id)->delete();
             }
         });

@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.16.2] - 2026-12-22
+
+### Changed
+
+- **Funding withdrawals are read-only in the cash ledgers.** A withdrawal that paid for a buy can no longer be edited from the cash side, where the change was overwritten the next time the buy was edited. Its row links to the investment instead, or says to turn on Investing when that module is off. It can still be marked cleared or deleted.
+- Delete prompts now say what happens to the other side: deleting a funded buy or its withdrawal removes both, deleting a cash account keeps the buys it paid for, and deleting a portfolio keeps the withdrawals as ordinary spending.
+- The envelope-funding rules moved from `TransactionController` into `PortfolioBuyService`, with a new `EnvelopeFunding` value object and `Transaction::detachFunding()`.
+
+### Fixed
+
+- Deleting a cash account clears the envelope label on buys it paid for.
+- Deleting an envelope into another moves the label on its funded buys too, not just their withdrawals.
+- Editing a buy whose envelope was deleted keeps its withdrawal's amount and date in sync.
+- Changing a funded buy to another type with Cash off, or after its envelope was deleted, turns the withdrawal into ordinary, editable spending instead of leaving it linked.
+
 ## [1.16.0] - 2026-12-16
 
 ### Added
